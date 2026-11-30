@@ -539,3 +539,75 @@ html, body {
 #village-basboosa.world-actor {
   cursor: pointer;
 }
+
+
+/* ==================== Batch 1 Refinement (dev-v2) ==================== */
+#screen-splash.portal-opening .portal-archway-stage {
+  animation: portalArchExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#screen-splash.portal-opening .portal-overlay-content {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+#screen-splash.portal-opening .portal-magic-veil {
+  opacity: 1;
+}
+
+.portal-magic-veil {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 253, 249, 0.96) 0%, rgba(247, 214, 234, 0.88) 55%, rgba(201, 184, 247, 0.92) 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: opacity 0.55s ease;
+}
+
+@keyframes portalArchExpand {
+  0% { transform: scale(1); opacity: 1; }
+  65% { transform: scale(1.65); opacity: 0.95; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+#screen-village {
+  padding-bottom: calc(var(--safe-bottom) + 8px);
+}
+
+.village-stage {
+  padding: 2px 8px 4px;
+  min-height: 0;
+}
+
+.world-viewport {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  max-height: 100%;
+  border-radius: 24px;
+}
+
+.world-camera-rig svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-shape,
+  .fade-seq-1,
+  .fade-seq-2,
+  .fade-seq-3,
+  .fade-seq-4,
+  .island-float-a,
+  .island-float-b,
+  .cloud-drift-slow,
+  .cloud-drift-fast,
+  #screen-splash.portal-opening .portal-archway-stage {
+    animation: none !important;
+    transition-duration: 0.05s !important;
+  }
+}

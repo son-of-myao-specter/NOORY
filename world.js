@@ -3,7 +3,7 @@
 
   /* ==========================================================================
      NOORY Floating Archipelago World Engine (world.js)
-     - Logical World Coordinate Space: 1200 x 1380 (structured for Batch 2 camera.js & waypoints)
+     - Logical World Coordinate Space: 1200 x 1380
      - Central Sanctuary Hub at (600, 680) connected via 5 Magic Bridges to the 5 Islands.
      ========================================================================== */
 
@@ -55,7 +55,9 @@
   let noorPos = { x: 572, y: 655 };
   let catPos = { x: 632, y: 668 };
   let particleAnimId = null;
+  let particleLoopActive = false;
   let particles = [];
+  let resizeBound = false;
 
   function detectAtmosphere() {
     if (timeOverride !== 'auto' && ATMOSPHERES[timeOverride]) {
@@ -68,15 +70,18 @@
     return ATMOSPHERES.night;
   }
 
-  /* Render Entry Portal SVG into #portal-archway-stage */
+  function isWorldScreenActive() {
+    const sec = document.getElementById('screen-village');
+    return Boolean(sec && sec.classList.contains('active'));
+  }
+
   function renderEntryPortal() {
     const stage = document.getElementById('portal-archway-stage');
-    if (stage && window.NoorySprites) {
+    if (stage && window.NoorySprites && typeof window.NoorySprites.entryPortalSVG === 'function') {
       stage.innerHTML = window.NoorySprites.entryPortalSVG();
     }
   }
 
-  /* Build the Floating Archipelago SVG World */
   function renderWorld() {
     const container = document.getElementById('village-canvas-wrap');
     if (!container || !window.NoorySprites) return;
@@ -96,7 +101,6 @@
     const H = WORLD_CONFIG.height;
     const isl = WORLD_CONFIG.islands;
 
-    // Verify NoorCharacter interface before rendering
     const noorSVG = (window.NoorCharacter && typeof window.NoorCharacter.renderMiniSVG === 'function')
       ? window.NoorCharacter.renderMiniSVG('world_noor', 'wave')
       : '';
@@ -119,7 +123,7 @@
     container.innerHTML = `
       <div id="world-viewport" class="world-viewport">
         <div id="world-camera-rig" class="world-camera-rig">
-          <svg id="world-archipelago-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-label="أرخبيل عالم نور العائم">
+          <svg id="world-archipelago-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="أرخبيل عالم نور العائم">
             ${S.defs()}
             <defs>
               <linearGradient id="worldSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -188,10 +192,14 @@
     `;
 
     bindWorldInteractions();
-    startAmbientParticles();
+    resizeParticleCanvas();
+    if (isWorldScreenActive()) {
+      startAmbientParticles();
+    } else {
+      stopAmbientParticles();
+    }
   }
 
-  /* Bind Island Tap -> Direct Room Entry (Batch 2 will upgrade this to full path-walk + camera focus) */
   function bindWorldInteractions() {
     document.querySelectorAll('.interactive-island').forEach((node) => {
       node.addEventListener('click', () => {
@@ -216,13 +224,14 @@
 
   function interactWithBasboosa() {
     const catBob = document.getElementById('village-basboosa-bob');
-    if (catBob && window.NoorySprites) {
+    if (catBob && window.NoorySprites && typeof window.NoorySprites.basboosaSVG === 'function') {
       catBob.innerHTML = window.NoorySprites.basboosaSVG('jump');
       catBob.classList.remove('meow-jump');
       void catBob.offsetWidth;
       catBob.classList.add('meow-jump');
       setTimeout(() => {
-        catBob.innerHTML = window.NoorySprites.basboosaSVG('sit');
+        const currentBob = document.getElementById('village-basboosa-bob');
+        if (currentBob) currentBob.innerHTML = window.NoorySprites.basboosaSVG('sit');
       }, 520);
     }
 
@@ -240,69 +249,116 @@
     }
   }
 
-  /* Lightweight Canvas 2D Ambient Fireflies & Floating Petals */
-  function startAmbientParticles() {
+  function resizeParticleCanvas() {
     const canvas = document.getElementById('world-particles-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    function resize() {
-      const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 390, height: 640 };
-      canvas.width = Math.max(1, Math.floor(rect.width));
-      canvas.height = Math.max(1, Math.floor(rect.height));
+    const rect = canvas.parentElement
+      ? canvas.parentElement.getBoundingClientRect()
+      : { width: 390, height: 640 };
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
     }
-    resize();
+  }
+
+  function stopAmbientParticles() {
+    particleLoopActive = false;
+    if (particleAnimId !== null) {
+      cancelAnimationFrame(particleAnimId);
+      particleAnimId = null;
+    }
+  }
+
+  function startAmbientParticles() {
+    if (!isWorldScreenActive()) {
+      stopAmbientParticles();
+      return;
+    }
+    if (particleLoopActive && particleAnimId !== null) {
+      return;
+    }
+
+    const canvas = document.getElementById('world-particles-canvas');
+    if (!canvas) return;
+    resizeParticleCanvas();
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     if (particles.length === 0) {
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 22; i++) {
         particles.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          r: 1.5 + Math.random() * 2.5,
+          r: 1.5 + Math.random() * 2.4,
           vx: (Math.random() - 0.5) * 0.35,
-          vy: -0.15 - Math.random() * 0.3,
+          vy: -0.15 - Math.random() * 0.28,
           phase: Math.random() * Math.PI * 2,
           isPetal: i % 3 === 0
         });
       }
     }
 
+    particleLoopActive = true;
+
     function tick() {
-      const villageActive = document.getElementById('screen-village')?.classList.contains('active');
-      if (villageActive) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx + Math.sin(p.phase) * 0.15;
-          p.y += p.vy;
-          p.phase += 0.03;
-
-          if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
-          if (p.x < -10) p.x = canvas.width + 10;
-          if (p.x > canvas.width + 10) p.x = -10;
-
-          const alpha = 0.45 + Math.sin(p.phase) * 0.35;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0.15, alpha);
-          if (p.isPetal) {
-            ctx.fillStyle = '#FFB3C6';
-            ctx.beginPath();
-            ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.8, p.phase, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillStyle = '#FFF6B3';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
+      if (!particleLoopActive || !isWorldScreenActive()) {
+        particleLoopActive = false;
+        particleAnimId = null;
+        return;
       }
+
+      const activeCanvas = document.getElementById('world-particles-canvas');
+      if (!activeCanvas) {
+        particleLoopActive = false;
+        particleAnimId = null;
+        return;
+      }
+
+      const activeCtx = activeCanvas.getContext('2d');
+      activeCtx.clearRect(0, 0, activeCanvas.width, activeCanvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx + Math.sin(p.phase) * 0.14;
+        p.y += p.vy;
+        p.phase += 0.03;
+
+        if (p.y < -12) { p.y = activeCanvas.height + 12; p.x = Math.random() * activeCanvas.width; }
+        if (p.x < -12) p.x = activeCanvas.width + 12;
+        if (p.x > activeCanvas.width + 12) p.x = -12;
+
+        const alpha = 0.42 + Math.sin(p.phase) * 0.32;
+        activeCtx.save();
+        activeCtx.globalAlpha = Math.max(0.15, alpha);
+        if (p.isPetal) {
+          activeCtx.fillStyle = '#FFB3C6';
+          activeCtx.beginPath();
+          activeCtx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.8, p.phase, 0, Math.PI * 2);
+          activeCtx.fill();
+        } else {
+          activeCtx.fillStyle = '#FFF6B3';
+          activeCtx.beginPath();
+          activeCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          activeCtx.fill();
+        }
+        activeCtx.restore();
+      }
+
       particleAnimId = requestAnimationFrame(tick);
     }
 
-    if (particleAnimId) cancelAnimationFrame(particleAnimId);
     particleAnimId = requestAnimationFrame(tick);
+  }
+
+  function onScreenChange(screenId) {
+    if (screenId === 'screen-village') {
+      resizeParticleCanvas();
+      startAmbientParticles();
+    } else {
+      stopAmbientParticles();
+    }
   }
 
   function cycleTimeMode() {
@@ -316,6 +372,13 @@
     renderEntryPortal();
     renderWorld();
 
+    if (!resizeBound) {
+      resizeBound = true;
+      window.addEventListener('resize', () => {
+        resizeParticleCanvas();
+      });
+    }
+
     if (window.NoorCharacter && typeof window.NoorCharacter.onChange === 'function') {
       window.NoorCharacter.onChange(() => {
         const bobWrap = document.getElementById('village-noor-bob');
@@ -325,14 +388,6 @@
       });
     }
 
-    document.querySelectorAll('.dock-item[data-target-house]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.targetHouse;
-        if (window.NooryApp && window.NooryApp.playStepChime) window.NooryApp.playStepChime();
-        if (window.NooryApp && window.NooryApp.openRoom) window.NooryApp.openRoom(target);
-      });
-    });
-
     const cycleBtn = document.getElementById('btn-cycle-time');
     if (cycleBtn) cycleBtn.addEventListener('click', cycleTimeMode);
   }
@@ -340,6 +395,8 @@
   window.NooryWorld = {
     config: WORLD_CONFIG,
     init: initWorld,
-    render: renderWorld
+    render: renderWorld,
+    onScreenChange,
+    stopAmbientParticles
   };
 })();

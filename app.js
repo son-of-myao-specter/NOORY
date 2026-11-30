@@ -68,6 +68,9 @@
     document.querySelectorAll('.screen').forEach((sec) => {
       sec.classList.toggle('active', sec.id === screenId);
     });
+    if (window.NooryWorld && typeof window.NooryWorld.onScreenChange === 'function') {
+      window.NooryWorld.onScreenChange(screenId);
+    }
   }
 
   function openRoom(roomKey) {
