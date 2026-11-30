@@ -293,3 +293,57 @@ html, body {
 .fav-surprises-list { display: flex; flex-direction: column; gap: 9px; }
 .fav-surprise-item { background: #FFFFFF; border: 1.5px solid #C8E7FF; border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 5px; }
 .fav-item-top { display: flex; align-items: center; justify-content: space-between; }
+
+
+/* ==================== 9. Noor's Studio (بيت الإبداع) ==================== */
+.badge-yellow-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--yellow-soft); border: 1.5px solid #FFD166; color: #8C6011; padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.yellow-count-chip { background: #D99B26; color: #FFFFFF; border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; }
+.studio-layout { flex: 1; display: flex; flex-direction: column; padding: 10px 12px 20px; gap: 10px; overflow-y: auto; }
+
+.studio-desk-card { background: linear-gradient(135deg, #FFFDF7 0%, #FFF4D6 100%); border: 2px solid #FFE08A; border-radius: var(--radius-lg); padding: 8px 12px; box-shadow: var(--shadow-card); }
+.desk-scene-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.desk-noor-figure { width: 54px; height: 70px; flex-shrink: 0; }
+.desk-noor-figure svg { width: 100%; height: 100%; }
+.desk-table-surface { display: flex; align-items: center; gap: 8px; background: #FFF8E8; border: 1.5px solid #F3D19C; border-radius: 14px; padding: 6px 10px; font-size: 1.25rem; }
+.desk-caption { font-size: 0.75rem; font-weight: 800; color: #7C5818; line-height: 1.4; text-align: left; }
+
+.studio-tabs, .games-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.studio-tabs::-webkit-scrollbar, .games-tabs::-webkit-scrollbar { display: none; }
+.studio-tab { flex: 0 0 auto; background: #FFFFFF; border: 1.5px solid #FFE08A; color: var(--text-soft); border-radius: 999px; padding: 7px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.studio-tab.active { background: #FFD166; border-color: #D99B26; color: #4A3540; }
+
+.studio-workspace { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+.studio-canvas-frame, .game-canvas-box { position: relative; width: 100%; max-width: 340px; background: #FFFFFF; border: 2.5px solid #FFE08A; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: center; }
+.studio-canvas-frame canvas, .game-canvas-box canvas { width: 100%; height: auto; display: block; touch-action: none; }
+
+.studio-subcontrols { width: 100%; background: rgba(255,255,255,0.92); border: 1.5px solid #FFE7A8; border-radius: var(--radius-lg); padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+.subcontrol-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.mini-chip-btn { background: #FFFDF8; border: 1.5px solid #E8D8E0; color: var(--text-main); border-radius: 999px; padding: 5px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+.mini-chip-btn.active { background: #FF8FAB; border-color: #E05A80; color: #FFFFFF; }
+.studio-palette-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.studio-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #D8C8D0; cursor: pointer; }
+.studio-swatch.active { transform: scale(1.18); border-color: #4A3540; box-shadow: 0 0 0 2px #FFFFFF; }
+.mini-emoji-btn { width: 32px; height: 32px; border-radius: 10px; border: 1.5px solid #FFE08A; background: #FFFFFF; font-size: 1rem; cursor: pointer; }
+.studio-text-input { flex: 1; min-width: 135px; border: 1.5px solid #FFD98E; border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; color: var(--text-main); user-select: text; -webkit-user-select: text; }
+.studio-hint-small { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--text-soft); }
+
+.studio-bottom-actions { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.btn-primary-yellow { background: linear-gradient(135deg, #FFD166 0%, #F4B43A 100%); color: #4A3540; border: none; border-radius: 999px; padding: 10px 18px; font-size: 0.86rem; font-weight: 900; cursor: pointer; box-shadow: 0 5px 14px rgba(244, 180, 58, 0.28); }
+
+.creations-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.creation-card { background: #FFFFFF; border: 2px solid #FFE08A; border-radius: var(--radius-lg); padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow-card); }
+.creation-card img { width: 100%; border-radius: 12px; display: block; border: 1px solid #F3E6EC; }
+.creation-title { font-size: 0.78rem; font-weight: 800; text-align: center; }
+
+/* ==================== 10. Mini Games Room (بيت الألعاب) ==================== */
+.games-layout { flex: 1; display: flex; flex-direction: column; padding: 10px 12px 20px; gap: 10px; overflow-y: auto; }
+.game-tab { flex: 1; background: #FFFFFF; border: 1.5px solid #B8EED2; color: var(--text-soft); border-radius: 999px; padding: 8px 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.game-tab.active { background: #6BCB9B; border-color: #44A374; color: #FFFFFF; }
+.game-panel { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.game-canvas-box { border-color: #A8E6C5; }
+.game-hint-pill { background: #FFFFFF; border: 1.5px solid #C5F2DA; color: #2E7D57; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; text-align: center; }
+.btn-primary-green { background: linear-gradient(135deg, #6BCB9B 0%, #44A374 100%); color: #FFFFFF; border: none; border-radius: 999px; padding: 11px 20px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+.stars-hud { width: 100%; max-width: 340px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1.5px solid #B8EED2; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 800; }
+.game-overlay { position: absolute; inset: 0; background: rgba(255, 253, 249, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; }
+.game-overlay h4 { margin: 0; font-size: 1.15rem; color: var(--pink-dark); }
+.game-overlay p { margin: 0 0 6px; font-size: 0.92rem; }

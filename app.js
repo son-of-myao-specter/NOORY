@@ -101,6 +101,8 @@
     if (window.NooryVillage) window.NooryVillage.init();
     if (window.NoorMuseum) window.NoorMuseum.init();
     if (window.NoorySurprises) window.NoorySurprises.init();
+    if (window.NooryStudio) window.NooryStudio.init();
+    if (window.NooryGames) window.NooryGames.init();
 
     const enterBtn = document.getElementById('btn-enter-world');
     if (enterBtn) {

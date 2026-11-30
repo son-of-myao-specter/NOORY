@@ -171,7 +171,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. بيت الذكريات (Noor's Museum - IndexedDB) ==================== -->
+    <!-- ==================== 4. بيت الذكريات (Noor's Museum) ==================== -->
     <section id="screen-museum" class="screen room-screen theme-purple" aria-label="بيت الذكريات">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -215,7 +215,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. بيت الإبداع (Batch 3 Shell) ==================== -->
+    <!-- ==================== 5. بيت الإبداع (Noor's Studio - 5 Activities) ==================== -->
     <section id="screen-studio" class="screen room-screen theme-yellow" aria-label="بيت الإبداع">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -226,19 +226,47 @@
           <h2>بيت الإبداع</h2>
           <span dir="ltr">Noor's Studio</span>
         </div>
-        <span class="phase-pill">الدفعة 3</span>
+        <button type="button" id="btn-open-mycreations" class="badge-yellow-btn">
+          <span>🖼️ أعمالي</span>
+          <span id="creations-count-badge" class="yellow-count-chip">0</span>
+        </button>
       </header>
-      <div class="room-placeholder-body">
-        <div class="room-preview-card">
-          <div class="preview-icon">🎨🌻</div>
-          <h3>مرسم نور الإبداعي</h3>
-          <p>سيتم تفعيل الأنشطة الخمسة التفاعلية في <strong>الدفعة الثالثة</strong> مع حفظ الأعمال وتنزيلها على هاتفك:</p>
-          <ul class="preview-list">
-            <li>🖌️ التلوين الحر ورسومات كرتونية</li>
-            <li>📱 تصميم خلفيات الهاتف وبطاقات التهنئة</li>
-            <li>💐 تنسيق باقات الزهور وركن التصميم</li>
-          </ul>
-          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+
+      <div class="studio-layout">
+        <!-- Noor sitting at her small art desk -->
+        <div id="studio-noor-desk-scene" class="studio-desk-card"></div>
+
+        <!-- 5 Activities + My Creations Tabs -->
+        <div class="studio-tabs" id="studio-activity-tabs" role="tablist">
+          <button type="button" class="studio-tab active" data-activity="coloring">🖌️ التلوين</button>
+          <button type="button" class="studio-tab" data-activity="wallpaper">📱 خلفيات</button>
+          <button type="button" class="studio-tab" data-activity="cards">💌 بطاقات</button>
+          <button type="button" class="studio-tab" data-activity="flowers">💐 تنسيق زهور</button>
+          <button type="button" class="studio-tab" data-activity="design">✨ ركن التصميم</button>
+          <button type="button" class="studio-tab" data-activity="creations">🖼️ أعمالي</button>
+        </div>
+
+        <!-- Active Studio Canvas Workspace -->
+        <div id="studio-workspace-view" class="studio-workspace">
+          <div class="studio-canvas-frame">
+            <canvas id="studio-main-canvas" width="320" height="270"></canvas>
+          </div>
+
+          <div id="studio-subcontrols" class="studio-subcontrols"></div>
+
+          <div class="studio-bottom-actions">
+            <button type="button" id="btn-save-studio-creation" class="btn-primary-yellow">
+              <span>💖 حفظ في أعمالي</span>
+            </button>
+            <button type="button" id="btn-download-studio-now" class="btn-soft-action">
+              <span>⬇️ تنزيل للهاتف</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- My Creations Gallery View -->
+        <div id="studio-creations-view" class="studio-creations-view hidden">
+          <div id="studio-creations-grid" class="creations-grid"></div>
         </div>
       </div>
     </section>
@@ -324,7 +352,7 @@
       </div>
     </section>
 
-    <!-- ==================== 7. بيت الألعاب (Batch 3 Shell) ==================== -->
+    <!-- ==================== 7. بيت الألعاب (3 Interactive Games) ==================== -->
     <section id="screen-games" class="screen room-screen theme-green" aria-label="بيت الألعاب">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -335,19 +363,73 @@
           <h2>بيت الألعاب</h2>
           <span dir="ltr">Mini Games</span>
         </div>
-        <span class="phase-pill">الدفعة 3</span>
+        <span class="phase-pill">3 ألعاب</span>
       </header>
-      <div class="room-placeholder-body">
-        <div class="room-preview-card">
-          <div class="preview-icon">🎮💚</div>
-          <h3>صالة ألعاب نور</h3>
-          <p>سيتم تفعيل الألعاب الثلاث التفاعلية في <strong>الدفعة الثالثة</strong>:</p>
-          <ul class="preview-list">
-            <li>🎆 عرض الألعاب النارية الكرتونية التفاعلية</li>
-            <li>⭐ لعبة جمع النجوم بشخصية نور باللمس</li>
-            <li>🎨 لعبة الرسم والتلوين الحر</li>
-          </ul>
-          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+
+      <div class="games-layout">
+        <div class="games-tabs" id="games-selector-tabs" role="tablist">
+          <button type="button" class="game-tab active" data-game="fireworks">🎆 الألعاب النارية</button>
+          <button type="button" class="game-tab" data-game="stars">⭐ جمع النجوم</button>
+          <button type="button" class="game-tab" data-game="draw">🎨 التلوين</button>
+        </div>
+
+        <!-- Game 1: Interactive Digital Fireworks -->
+        <div id="game-panel-fireworks" class="game-panel">
+          <div class="game-hint-pill">اضغطي في أي مكان على الشاشة لإطلاق الألعاب النارية الرقمية 🎆</div>
+          <div class="game-canvas-box">
+            <canvas id="game-fireworks-canvas" width="320" height="320"></canvas>
+          </div>
+          <div class="subcontrol-row">
+            <button type="button" class="mini-chip-btn active" data-fw-color="rainbow">🌈 ألوان قوس قزح</button>
+            <button type="button" class="mini-chip-btn" data-fw-color="pink">🌸 وردي</button>
+            <button type="button" class="mini-chip-btn" data-fw-color="gold">✨ ذهبي</button>
+            <button type="button" class="mini-chip-btn" data-fw-color="purple">💜 بنفسجي</button>
+          </div>
+          <button type="button" id="btn-fw-toggle" class="btn-primary-green full-width">⏸️ إيقاف العرض التلقائي</button>
+        </div>
+
+        <!-- Game 2: Catch the Stars 2D Game -->
+        <div id="game-panel-stars" class="game-panel hidden">
+          <div class="stars-hud">
+            <span>النقاط: <strong id="stars-score-val">0</strong></span>
+            <span>الأعلى: <strong id="stars-high-val">0</strong></span>
+            <span id="stars-lives-val">❤️❤️❤️</span>
+          </div>
+          <div class="game-canvas-box">
+            <canvas id="game-stars-canvas" width="320" height="330"></canvas>
+            <div id="stars-gameover-overlay" class="game-overlay hidden">
+              <h4>انتهت الجولة يا بطلة! ⭐</h4>
+              <p>مجموع نقاطك: <strong id="stars-final-score">0</strong></p>
+              <button type="button" id="btn-stars-replay" class="btn-primary-green">العب مجددًا 🔄</button>
+            </div>
+          </div>
+          <div class="game-hint-pill">حرّكي إصبعك يمينًا ويسارًا لجمع النجوم وتجنب الغيوم ⛈️</div>
+        </div>
+
+        <!-- Game 3: Independent Coloring & Drawing Game -->
+        <div id="game-panel-draw" class="game-panel hidden">
+          <div class="subcontrol-row">
+            <button type="button" class="mini-chip-btn active" data-g3-tpl="butterfly">🦋 فراشة</button>
+            <button type="button" class="mini-chip-btn" data-g3-tpl="star">⭐ نجمة</button>
+            <button type="button" class="mini-chip-btn" data-g3-tpl="free">📄 رسم حر</button>
+          </div>
+          <div class="game-canvas-box">
+            <canvas id="game-draw-canvas" width="320" height="270"></canvas>
+          </div>
+          <div class="studio-palette-row">
+            <button type="button" class="studio-swatch active" data-g3-color="#FF8FAB" style="background:#FF8FAB;"></button>
+            <button type="button" class="studio-swatch" data-g3-color="#B892FF" style="background:#B892FF;"></button>
+            <button type="button" class="studio-swatch" data-g3-color="#7CC6FE" style="background:#7CC6FE;"></button>
+            <button type="button" class="studio-swatch" data-g3-color="#6BCB9B" style="background:#6BCB9B;"></button>
+            <button type="button" class="studio-swatch" data-g3-color="#FFD166" style="background:#FFD166;"></button>
+            <button type="button" class="studio-swatch" data-g3-color="#4A3540" style="background:#4A3540;"></button>
+          </div>
+          <div class="subcontrol-row">
+            <button type="button" id="btn-g3-eraser" class="mini-chip-btn">🧽 ممحاة</button>
+            <button type="button" id="btn-g3-undo" class="mini-chip-btn">↩️ تراجع</button>
+            <button type="button" id="btn-g3-reset" class="mini-chip-btn">🔄 إعادة</button>
+            <button type="button" id="btn-g3-save" class="mini-chip-btn">⬇️ حفظ</button>
+          </div>
         </div>
       </div>
     </section>
@@ -450,6 +532,8 @@
   <script src="./village.js"></script>
   <script src="./museum.js"></script>
   <script src="./surprises.js"></script>
+  <script src="./studio.js"></script>
+  <script src="./games.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
