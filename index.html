@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>NOORY • عالم نور الصغير</title>
+
+  <!-- iOS Safari Standalone PWA Configuration -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NOORY">
+  <meta name="theme-color" content="#FFB7C5">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+
+    <!-- ==================== 1. شاشة البداية (Splash Screen) ==================== -->
+    <section id="screen-splash" class="screen active" aria-label="شاشة الترحيب">
+      <div class="splash-decor" aria-hidden="true">
+        <span class="float-shape s1">☁️</span>
+        <span class="float-shape s2">✨</span>
+        <span class="float-shape s3">🌸</span>
+        <span class="float-shape s4">👑</span>
+        <span class="float-shape s5">💕</span>
+      </div>
+
+      <div class="splash-content">
+        <div class="brand-header fade-seq-1">
+          <div class="crown-pill">👑 عالم خاص ومصمم بكل حب</div>
+          <h1 class="brand-title">NOORY</h1>
+          <p class="brand-tagline" dir="ltr">A Little World Made Just for You.</p>
+        </div>
+
+        <div class="splash-character-wrap fade-seq-2">
+          <div class="splash-glow"></div>
+          <div id="splash-noor-avatar" class="splash-avatar"></div>
+          <div id="splash-basboosa" class="splash-cat-badge" title="بسبوسة">
+            <span>🐱 بسبوسة بانتظارك</span>
+          </div>
+        </div>
+
+        <div class="welcome-card fade-seq-3">
+          <p class="welcome-text">
+            على البركة ياشطوره أخيرا خلصتي اختباراتك يابطله تفضلي عالمك برجلك اليمين ياملكه ☺️
+          </p>
+        </div>
+
+        <button id="btn-enter-world" type="button" class="btn-primary-hero fade-seq-4">
+          <span>ادخلي عالمك يا نور</span>
+          <span class="btn-icon">✨</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. الخريطة الرئيسية (Isometric Village) ==================== -->
+    <section id="screen-village" class="screen" aria-label="قرية نور">
+      <header class="village-topbar">
+        <div class="topbar-brand">
+          <span class="mini-logo">NOORY</span>
+          <span id="atmosphere-badge" class="atmosphere-pill">☀️ صباح مشرق</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-cycle-time" type="button" class="icon-pill-btn" aria-label="تبديل أجواء القرية" title="تبديل وقت اليوم">
+            <span id="time-mode-label">تلقائي</span>
+          </button>
+          <button id="btn-toggle-sound" type="button" class="icon-circle-btn" aria-label="تشغيل أو كتم الصوت" title="الصوت">
+            🔇
+          </button>
+          <button id="btn-ios-help" type="button" class="icon-circle-btn" aria-label="طريقة الإضافة للشاشة الرئيسية" title="تثبيت على iPhone">
+            📲
+          </button>
+        </div>
+      </header>
+
+      <div class="village-hint-banner" id="village-status-bar">
+        <span>اضغطي على أي بيت لتتمشى نور إليه، أو داعبي بسبوسة 🐾</span>
+      </div>
+
+      <main id="village-canvas-wrap" class="village-stage">
+        <!-- Isometric SVG Village injected by village.js -->
+      </main>
+
+      <div id="basboosa-toast" class="basboosa-toast" role="status" aria-live="polite"></div>
+
+      <nav class="village-dock" aria-label="بيوت القرية">
+        <button type="button" class="dock-item dock-pink" data-target-house="closet">
+          <span class="dock-emoji">👗</span>
+          <span class="dock-label">الملابس</span>
+        </button>
+        <button type="button" class="dock-item dock-purple" data-target-house="museum">
+          <span class="dock-emoji">📸</span>
+          <span class="dock-label">الذكريات</span>
+        </button>
+        <button type="button" class="dock-item dock-yellow" data-target-house="studio">
+          <span class="dock-emoji">🎨</span>
+          <span class="dock-label">الإبداع</span>
+        </button>
+        <button type="button" class="dock-item dock-blue" data-target-house="surprises">
+          <span class="dock-emoji">🎁</span>
+          <span class="dock-label">المفاجآت</span>
+        </button>
+        <button type="button" class="dock-item dock-green" data-target-house="games">
+          <span class="dock-emoji">🎮</span>
+          <span class="dock-label">الألعاب</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== 3. بيت الملابس (Noor's Closet) ==================== -->
+    <section id="screen-closet" class="screen room-screen theme-pink" aria-label="بيت الملابس">
+      <header class="room-topbar">
+        <button type="button" class="btn-back-map" data-back-village>
+          <span>🗺️</span>
+          <span>الخريطة</span>
+        </button>
+        <div class="room-title-group">
+          <h2>بيت الملابس</h2>
+          <span dir="ltr">Noor's Closet</span>
+        </div>
+        <button type="button" id="btn-open-mylooks" class="badge-looks-btn">
+          <span>💖 إطلالاتي</span>
+          <span id="looks-count-badge" class="count-chip">0</span>
+        </button>
+      </header>
+
+      <div class="closet-layout">
+        <!-- Character Showcase Card -->
+        <div class="closet-stage-card">
+          <div class="stage-speech-bubble" id="closet-speech">يا نور.. جهّزي إطلالتك المفضلة ♡</div>
+          <div id="closet-character-stage" class="closet-avatar-box"></div>
+          <div id="closet-sparkle-layer" class="sparkle-burst" aria-hidden="true"></div>
+
+          <!-- Color Palette & Quick Actions -->
+          <div class="stage-controls">
+            <div class="color-palette-group" id="closet-color-bar" aria-label="اختر اللون">
+              <button type="button" class="color-dot active" data-color="pink" style="--dot:#FF8FAB" aria-label="وردي"></button>
+              <button type="button" class="color-dot" data-color="lavender" style="--dot:#B892FF" aria-label="بنفسجي"></button>
+              <button type="button" class="color-dot" data-color="cream" style="--dot:#FFF8F0" aria-label="أبيض كريمي"></button>
+              <button type="button" class="color-dot" data-color="charcoal" style="--dot:#3D3A4B" aria-label="أسود أنيق"></button>
+              <button type="button" class="color-dot" data-color="sky" style="--dot:#7CC6FE" aria-label="أزرق سماوي"></button>
+            </div>
+
+            <div class="stage-action-btns">
+              <button type="button" id="btn-random-outfit" class="btn-soft-action">
+                <span>🔀</span>
+                <span>عشوائي</span>
+              </button>
+              <button type="button" id="btn-save-look" class="btn-primary-action">
+                <span>💖</span>
+                <span>حفظ الإطلالة</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wardrobe Categories & Items -->
+        <div class="wardrobe-panel">
+          <div class="category-tabs" id="closet-category-tabs" role="tablist">
+            <button type="button" class="cat-tab active" data-category="sleepwear">🧸 بيجامات</button>
+            <button type="button" class="cat-tab" data-category="dresses">👗 فساتين</button>
+            <button type="button" class="cat-tab" data-category="everyday">👚 يومية</button>
+            <button type="button" class="cat-tab" data-category="outerwear">🧥 خارجية</button>
+            <button type="button" class="cat-tab" data-category="shoes_bags">👟 أحذية وشنط</button>
+            <button type="button" class="cat-tab" data-category="accessories">🎀 إكسسوارات</button>
+            <button type="button" class="cat-tab" data-category="mylooks">⭐ إطلالاتي</button>
+          </div>
+
+          <div id="closet-items-grid" class="wardrobe-grid" role="tabpanel">
+            <!-- Populated dynamically by character.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. بيت الذكريات (Batch 2 Shell) ==================== -->
+    <section id="screen-museum" class="screen room-screen theme-purple" aria-label="بيت الذكريات">
+      <header class="room-topbar">
+        <button type="button" class="btn-back-map" data-back-village>
+          <span>🗺️</span>
+          <span>الخريطة</span>
+        </button>
+        <div class="room-title-group">
+          <h2>بيت الذكريات</h2>
+          <span dir="ltr">Noor's Museum</span>
+        </div>
+        <span class="phase-pill">الدفعة 2</span>
+      </header>
+      <div class="room-placeholder-body">
+        <div class="room-preview-card">
+          <div class="preview-icon">📸💜</div>
+          <h3>متحف نور الخاص</h3>
+          <p>سيتم تفعيل هذا البيت بالكامل في <strong>الدفعة الثانية</strong> بنظام تخزين محلي خاص داخل هاتفك (IndexedDB) يشمل:</p>
+          <ul class="preview-list">
+            <li>🧸 صندوق الطفولة ولحظاتي المفضلة</li>
+            <li>🌸 أشياء أحبها وتفاصيل تشبهني</li>
+            <li>➕ زر <strong>+ أضيفي ذكرى</strong> مع خصوصية 100% على جهازك</li>
+          </ul>
+          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. بيت الإبداع (Batch 3 Shell) ==================== -->
+    <section id="screen-studio" class="screen room-screen theme-yellow" aria-label="بيت الإبداع">
+      <header class="room-topbar">
+        <button type="button" class="btn-back-map" data-back-village>
+          <span>🗺️</span>
+          <span>الخريطة</span>
+        </button>
+        <div class="room-title-group">
+          <h2>بيت الإبداع</h2>
+          <span dir="ltr">Noor's Studio</span>
+        </div>
+        <span class="phase-pill">الدفعة 3</span>
+      </header>
+      <div class="room-placeholder-body">
+        <div class="room-preview-card">
+          <div class="preview-icon">🎨🌻</div>
+          <h3>مرسم نور الإبداعي</h3>
+          <p>سيتم تفعيل الأنشطة الخمسة التفاعلية في <strong>الدفعة الثالثة</strong> مع حفظ الأعمال وتنزيلها على هاتفك:</p>
+          <ul class="preview-list">
+            <li>🖌️ التلوين الحر ورسومات كرتونية</li>
+            <li>📱 تصميم خلفيات الهاتف وبطاقات التهنئة</li>
+            <li>💐 تنسيق باقات الزهور وركن التصميم</li>
+          </ul>
+          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. بيت المفاجآت (Batch 2 Shell) ==================== -->
+    <section id="screen-surprises" class="screen room-screen theme-blue" aria-label="بيت المفاجآت">
+      <header class="room-topbar">
+        <button type="button" class="btn-back-map" data-back-village>
+          <span>🗺️</span>
+          <span>الخريطة</span>
+        </button>
+        <div class="room-title-group">
+          <h2>بيت المفاجآت</h2>
+          <span dir="ltr">Surprise Box</span>
+        </div>
+        <span class="phase-pill">الدفعة 2</span>
+      </header>
+      <div class="room-placeholder-body">
+        <div class="room-preview-card">
+          <div class="preview-icon">🎁💙</div>
+          <h3>صندوق الهدايا والمفاجآت</h3>
+          <p>سيتم تفعيله في <strong>الدفعة الثانية</strong> وربطه بملف <code>surprises.js</code> المستقل لتصلك رسائل وأفلام وترشيحات جديدة باستمرار:</p>
+          <ul class="preview-list">
+            <li>🎀 صناديق هدايا تفاعلية تفتحينها متى شئتِ</li>
+            <li>🎬 ترشيحات أفلام ومسلسلات ورسائل تشجيعية</li>
+            <li>⭐ حفظ المفاجآت المفضلة والعمل بدون إنترنت</li>
+          </ul>
+          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. بيت الألعاب (Batch 3 Shell) ==================== -->
+    <section id="screen-games" class="screen room-screen theme-green" aria-label="بيت الألعاب">
+      <header class="room-topbar">
+        <button type="button" class="btn-back-map" data-back-village>
+          <span>🗺️</span>
+          <span>الخريطة</span>
+        </button>
+        <div class="room-title-group">
+          <h2>بيت الألعاب</h2>
+          <span dir="ltr">Mini Games</span>
+        </div>
+        <span class="phase-pill">الدفعة 3</span>
+      </header>
+      <div class="room-placeholder-body">
+        <div class="room-preview-card">
+          <div class="preview-icon">🎮💚</div>
+          <h3>صالة ألعاب نور</h3>
+          <p>سيتم تفعيل الألعاب الثلاث التفاعلية في <strong>الدفعة الثالثة</strong>:</p>
+          <ul class="preview-list">
+            <li>🎆 عرض الألعاب النارية الكرتونية التفاعلية</li>
+            <li>⭐ لعبة جمع النجوم بشخصية نور باللمس</li>
+            <li>🎨 لعبة الرسم والتلوين الحر</li>
+          </ul>
+          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== نافذة إرشاد التثبيت على iPhone ==================== -->
+    <div id="modal-ios-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+      <div class="modal-card">
+        <button type="button" id="btn-close-ios-modal" class="modal-close-btn" aria-label="إغلاق">✕</button>
+        <div class="modal-badge">📲 تثبيت التطبيق على iPhone</div>
+        <h3 id="ios-modal-title">أضيفي عالم NOORY إلى شاشتك الرئيسية</h3>
+        <ol class="ios-steps">
+          <li>افتحي رابط التطبيق في متصفح <strong>Safari</strong> على هاتف iPhone.</li>
+          <li>اضغطي على زر <strong>المشاركة (Share)</strong> <span class="ios-share-icon">⬆️</span> أسفل الشاشة.</li>
+          <li>مرري للأسفل واختاري <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
+          <li>اضغطي <strong>إضافة (Add)</strong> ليظهر التطبيق بأيقونته الخاصة ويعمل بدون إنترنت!</li>
+        </ol>
+        <button type="button" id="btn-confirm-ios-modal" class="btn-primary-hero">فهمت، شكرًا ✨</button>
+      </div>
+    </div>
+
+    <!-- ==================== إشعار Toast عام ==================== -->
+    <div id="global-toast" class="global-toast" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script src="./character.js"></script>
+  <script src="./village.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
