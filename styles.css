@@ -347,3 +347,54 @@ html, body {
 .game-overlay { position: absolute; inset: 0; background: rgba(255, 253, 249, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; }
 .game-overlay h4 { margin: 0; font-size: 1.15rem; color: var(--pink-dark); }
 .game-overlay p { margin: 0 0 6px; font-size: 0.92rem; }
+
+
+/* ==================== Overhaul v4 Refinements ==================== */
+#screen-splash {
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #EAF7FE 52%, #FFEBF1 100%);
+}
+
+#screen-splash .splash-content {
+  gap: 24px;
+  padding: 12px 0;
+}
+
+#screen-splash .brand-title {
+  font-size: 3.4rem;
+}
+
+.village-actor-mover {
+  transition: transform 0.44s cubic-bezier(0.25, 0.9, 0.35, 1), opacity 0.28s ease;
+  pointer-events: none;
+}
+
+#village-basboosa.village-actor-mover {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.village-actor-mover.walking #village-noor-bob,
+.village-actor-mover.walking #village-basboosa-bob {
+  animation: cuteWalkBob 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes cuteWalkBob {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-5px); }
+}
+
+.village-actor-mover.entering-door {
+  opacity: 0;
+}
+
+.room-prop-left,
+.room-prop-right {
+  position: absolute;
+  bottom: 58px;
+  font-size: 1.55rem;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.room-prop-left { left: 16px; }
+.room-prop-right { right: 16px; }

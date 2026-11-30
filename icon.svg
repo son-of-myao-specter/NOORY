@@ -10,7 +10,7 @@
       <stop offset="100%" stop-color="#F4B43A"/>
     </linearGradient>
     <radialGradient id="skinGrad" cx="45%" cy="40%" r="55%">
-      <stop offset="0%" stop-color="#FDE5D6"/>
+      <stop offset="0%" stop-color="#FDE7D9"/>
       <stop offset="100%" stop-color="#EBC2AC"/>
     </radialGradient>
   </defs>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noory-pwa-v3';
+const CACHE_NAME = 'noory-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,7 +41,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-First for surprises.js so new surprises added on GitHub arrive immediately when online
   if (url.pathname.endsWith('surprises.js')) {
     event.respondWith(
       fetch(req)
@@ -57,7 +56,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-First with background refresh for app shell files
   event.respondWith(
     caches.match(req).then((cachedRes) => {
       const fetchPromise = fetch(req)
@@ -70,9 +68,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => null);
 
-      if (cachedRes) {
-        return cachedRes;
-      }
+      if (cachedRes) return cachedRes;
       return fetchPromise.then((res) => res || caches.match('./index.html'));
     })
   );

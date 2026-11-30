@@ -19,7 +19,7 @@
 <body>
   <div id="app-shell" class="app-shell">
 
-    <!-- ==================== 1. شاشة البداية (Splash Screen) ==================== -->
+    <!-- ==================== 1. شاشة البداية (Splash Screen - مفاجأة بدون شخصية) ==================== -->
     <section id="screen-splash" class="screen active" aria-label="شاشة الترحيب">
       <div class="splash-decor" aria-hidden="true">
         <span class="float-shape s1">☁️</span>
@@ -31,37 +31,28 @@
 
       <div class="splash-content">
         <div class="brand-header fade-seq-1">
-          <div class="crown-pill">👑 عالم خاص ومصمم بكل حب</div>
           <h1 class="brand-title">NOORY</h1>
           <p class="brand-tagline" dir="ltr">A Little World Made Just for You.</p>
         </div>
 
-        <div class="splash-character-wrap fade-seq-2">
-          <div class="splash-glow"></div>
-          <div id="splash-noor-avatar" class="splash-avatar"></div>
-          <div id="splash-basboosa" class="splash-cat-badge" title="بسبوسة">
-            <span>🐱 بسبوسة بانتظارك</span>
-          </div>
-        </div>
-
-        <div class="welcome-card fade-seq-3">
+        <div class="welcome-card fade-seq-2">
           <p class="welcome-text">
             على البركة ياشطوره أخيرا خلصتي اختباراتك يابطله تفضلي عالمك برجلك اليمين ياملكه ☺️
           </p>
         </div>
 
-        <button id="btn-enter-world" type="button" class="btn-primary-hero fade-seq-4">
+        <button id="btn-enter-world" type="button" class="btn-primary-hero fade-seq-3">
           <span>ادخلي عالمك يا نور</span>
           <span class="btn-icon">✨</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== 2. الخريطة الرئيسية (Isometric Village) ==================== -->
+    <!-- ==================== 2. الخريطة الرئيسية (Storybook Floral Island) ==================== -->
     <section id="screen-village" class="screen" aria-label="قرية نور">
       <header class="village-topbar">
         <div class="topbar-brand">
-          <span class="mini-logo">NOORY</span>
+          <span class="mini-logo">NOORY 👑</span>
           <span id="atmosphere-badge" class="atmosphere-pill">☀️ صباح مشرق</span>
         </div>
 
@@ -129,14 +120,18 @@
 
       <div class="closet-layout">
         <div class="closet-stage-card">
-          <div class="stage-speech-bubble" id="closet-speech">يا نور.. جهّزي إطلالتك المفضلة ♡</div>
+          <div class="stage-room-decor" aria-hidden="true">
+            <span class="room-prop-left">🧸</span>
+            <span class="room-prop-right">🌸</span>
+          </div>
+          <div class="stage-speech-bubble" id="closet-speech">يا نور .. جهّزي إطلالتك المفضلة ♡</div>
           <div id="closet-character-stage" class="closet-avatar-box"></div>
           <div id="closet-sparkle-layer" class="sparkle-burst" aria-hidden="true"></div>
 
           <div class="stage-controls">
             <div class="color-palette-group" id="closet-color-bar" aria-label="اختر اللون">
-              <button type="button" class="color-dot active" data-color="pink" style="--dot:#FF8FAB" aria-label="وردي"></button>
-              <button type="button" class="color-dot" data-color="lavender" style="--dot:#B892FF" aria-label="بنفسجي"></button>
+              <button type="button" class="color-dot" data-color="pink" style="--dot:#FF8FAB" aria-label="وردي"></button>
+              <button type="button" class="color-dot active" data-color="lavender" style="--dot:#B892FF" aria-label="بنفسجي"></button>
               <button type="button" class="color-dot" data-color="cream" style="--dot:#FFF8F0" aria-label="أبيض كريمي"></button>
               <button type="button" class="color-dot" data-color="charcoal" style="--dot:#3D3A4B" aria-label="أسود أنيق"></button>
               <button type="button" class="color-dot" data-color="sky" style="--dot:#7CC6FE" aria-label="أزرق سماوي"></button>
@@ -157,9 +152,9 @@
 
         <div class="wardrobe-panel">
           <div class="category-tabs" id="closet-category-tabs" role="tablist">
-            <button type="button" class="cat-tab active" data-category="sleepwear">🧸 بيجامات</button>
+            <button type="button" class="cat-tab active" data-category="everyday">👚 أطقم ويومية</button>
             <button type="button" class="cat-tab" data-category="dresses">👗 فساتين</button>
-            <button type="button" class="cat-tab" data-category="everyday">👚 يومية</button>
+            <button type="button" class="cat-tab" data-category="sleepwear">🧸 بيجامات</button>
             <button type="button" class="cat-tab" data-category="outerwear">🧥 خارجية</button>
             <button type="button" class="cat-tab" data-category="shoes_bags">👟 أحذية وشنط</button>
             <button type="button" class="cat-tab" data-category="accessories">🎀 إكسسوارات</button>
@@ -215,7 +210,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. بيت الإبداع (Noor's Studio - 5 Activities) ==================== -->
+    <!-- ==================== 5. بيت الإبداع (Noor's Studio - HiDPI 3x) ==================== -->
     <section id="screen-studio" class="screen room-screen theme-yellow" aria-label="بيت الإبداع">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -233,10 +228,8 @@
       </header>
 
       <div class="studio-layout">
-        <!-- Noor sitting at her small art desk -->
         <div id="studio-noor-desk-scene" class="studio-desk-card"></div>
 
-        <!-- 5 Activities + My Creations Tabs -->
         <div class="studio-tabs" id="studio-activity-tabs" role="tablist">
           <button type="button" class="studio-tab active" data-activity="coloring">🖌️ التلوين</button>
           <button type="button" class="studio-tab" data-activity="wallpaper">📱 خلفيات</button>
@@ -246,10 +239,9 @@
           <button type="button" class="studio-tab" data-activity="creations">🖼️ أعمالي</button>
         </div>
 
-        <!-- Active Studio Canvas Workspace -->
         <div id="studio-workspace-view" class="studio-workspace">
           <div class="studio-canvas-frame">
-            <canvas id="studio-main-canvas" width="320" height="270"></canvas>
+            <canvas id="studio-main-canvas" width="960" height="810"></canvas>
           </div>
 
           <div id="studio-subcontrols" class="studio-subcontrols"></div>
@@ -264,7 +256,6 @@
           </div>
         </div>
 
-        <!-- My Creations Gallery View -->
         <div id="studio-creations-view" class="studio-creations-view hidden">
           <div id="studio-creations-grid" class="creations-grid"></div>
         </div>
@@ -352,7 +343,7 @@
       </div>
     </section>
 
-    <!-- ==================== 7. بيت الألعاب (3 Interactive Games) ==================== -->
+    <!-- ==================== 7. بيت الألعاب (3 Interactive Games - HiDPI 3x) ==================== -->
     <section id="screen-games" class="screen room-screen theme-green" aria-label="بيت الألعاب">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -377,7 +368,7 @@
         <div id="game-panel-fireworks" class="game-panel">
           <div class="game-hint-pill">اضغطي في أي مكان على الشاشة لإطلاق الألعاب النارية الرقمية 🎆</div>
           <div class="game-canvas-box">
-            <canvas id="game-fireworks-canvas" width="320" height="320"></canvas>
+            <canvas id="game-fireworks-canvas" width="960" height="960"></canvas>
           </div>
           <div class="subcontrol-row">
             <button type="button" class="mini-chip-btn active" data-fw-color="rainbow">🌈 ألوان قوس قزح</button>
@@ -396,7 +387,7 @@
             <span id="stars-lives-val">❤️❤️❤️</span>
           </div>
           <div class="game-canvas-box">
-            <canvas id="game-stars-canvas" width="320" height="330"></canvas>
+            <canvas id="game-stars-canvas" width="960" height="990"></canvas>
             <div id="stars-gameover-overlay" class="game-overlay hidden">
               <h4>انتهت الجولة يا بطلة! ⭐</h4>
               <p>مجموع نقاطك: <strong id="stars-final-score">0</strong></p>
@@ -406,7 +397,7 @@
           <div class="game-hint-pill">حرّكي إصبعك يمينًا ويسارًا لجمع النجوم وتجنب الغيوم ⛈️</div>
         </div>
 
-        <!-- Game 3: Independent Coloring & Drawing Game -->
+        <!-- Game 3: Fixed Butterfly & Star Coloring Game -->
         <div id="game-panel-draw" class="game-panel hidden">
           <div class="subcontrol-row">
             <button type="button" class="mini-chip-btn active" data-g3-tpl="butterfly">🦋 فراشة</button>
@@ -414,7 +405,7 @@
             <button type="button" class="mini-chip-btn" data-g3-tpl="free">📄 رسم حر</button>
           </div>
           <div class="game-canvas-box">
-            <canvas id="game-draw-canvas" width="320" height="270"></canvas>
+            <canvas id="game-draw-canvas" width="960" height="810"></canvas>
           </div>
           <div class="studio-palette-row">
             <button type="button" class="studio-swatch active" data-g3-color="#FF8FAB" style="background:#FF8FAB;"></button>
@@ -425,6 +416,7 @@
             <button type="button" class="studio-swatch" data-g3-color="#4A3540" style="background:#4A3540;"></button>
           </div>
           <div class="subcontrol-row">
+            <button type="button" id="btn-g3-fill" class="mini-chip-btn">🪣 تعبئة باللمس</button>
             <button type="button" id="btn-g3-eraser" class="mini-chip-btn">🧽 ممحاة</button>
             <button type="button" id="btn-g3-undo" class="mini-chip-btn">↩️ تراجع</button>
             <button type="button" id="btn-g3-reset" class="mini-chip-btn">🔄 إعادة</button>

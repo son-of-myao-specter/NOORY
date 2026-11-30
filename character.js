@@ -1,20 +1,21 @@
 (function () {
   'use strict';
 
-  const STORAGE_OUTFIT_KEY = 'noory_current_outfit_v1';
-  const STORAGE_LOOKS_KEY = 'noory_saved_looks_v1';
+  const STORAGE_OUTFIT_KEY = 'noory_current_outfit_v2';
+  const STORAGE_LOOKS_KEY = 'noory_saved_looks_v2';
 
   const COLOR_PALETTES = {
     pink: { name: 'وردي', base: '#FF9EBB', light: '#FFC8D9', dark: '#E26A8E', trim: '#FFF7FA', accent: '#D94E78' },
-    lavender: { name: 'بنفسجي', base: '#BFA2FF', light: '#DFD0FF', dark: '#936FE6', trim: '#FAF7FF', accent: '#764EC9' },
-    cream: { name: 'أبيض كريمي', base: '#FFF9F2', light: '#FFFFFF', dark: '#E7DCD3', trim: '#F3C6D3', accent: '#C98A9B' },
+    lavender: { name: 'بنفسجي', base: '#D4C2FC', light: '#EAE0FF', dark: '#9A7BE0', trim: '#FAF7FF', accent: '#7B57C9' },
+    cream: { name: 'أبيض كريمي', base: '#FFF9F5', light: '#FFFFFF', dark: '#E6D8E0', trim: '#F7D6E0', accent: '#C98A9B' },
     charcoal: { name: 'أسود أنيق', base: '#3E3A47', light: '#5A5566', dark: '#242129', trim: '#F5DCE4', accent: '#FF9EBB' },
     sky: { name: 'أزرق سماوي', base: '#87CEFA', light: '#BDE4FF', dark: '#57A6DE', trim: '#F4FBFF', accent: '#3B82B8' }
   };
 
+  // Default signature outfit matching reference sheet (White/Lavender Eyelet Ruffle Set + Gold Flower Necklace + Double Buns)
   const DEFAULT_OUTFIT = {
     mode: 'set',
-    set: 'pink_pajama',
+    set: 'white_eyelet_set',
     dress: 'pink_bow_dress',
     top: 'puff_blouse',
     bottom: 'plaid_skirt',
@@ -26,30 +27,30 @@
     glasses: 'none',
     jewelry: 'gold_necklace',
     activeColorSlot: 'set',
-    colors: { set: 'pink', dress: 'pink', top: 'cream', bottom: 'pink', outerwear: 'sky', shoes: 'cream', bag: 'pink' }
+    colors: { set: 'lavender', dress: 'pink', top: 'cream', bottom: 'pink', outerwear: 'sky', shoes: 'cream', bag: 'pink' }
   };
 
   const WARDROBE_CATALOG = {
-    sleepwear: [
-      { id: 'pink_pajama', slot: 'set', name: 'البيجامة الوردية', tag: 'الأصلية', defaultColor: 'pink' },
-      { id: 'stitch_pajama', slot: 'set', name: 'بيجامة Stitch', tag: 'زرقاء لطيفة', defaultColor: 'sky' },
-      { id: 'star_pajama', slot: 'set', name: 'بيجامة النجوم', tag: 'مريحة', defaultColor: 'cream' }
-    ],
-    dresses: [
-      { id: 'pink_bow_dress', slot: 'dress', name: 'فستان الفيونكة', tag: 'ناعم', defaultColor: 'pink' },
-      { id: 'white_occasion_dress', slot: 'dress', name: 'فستان المناسبات', tag: 'أبيض فاخر', defaultColor: 'cream' },
-      { id: 'floral_summer_dress', slot: 'dress', name: 'فستان صيفي مزهر', tag: 'ربيعي', defaultColor: 'cream' },
-      { id: 'purple_puff_dress', slot: 'dress', name: 'فستان بنفسجي', tag: 'أكمام منفوخة', defaultColor: 'lavender' },
-      { id: 'black_chic_dress', slot: 'dress', name: 'فستان أنيق وبسيط', tag: 'كلاسيك', defaultColor: 'charcoal' }
-    ],
     everyday: [
-      { id: 'white_eyelet_set', slot: 'set', name: 'الطقم الأبيض المخرّم', tag: 'طقم متكامل', defaultColor: 'cream' },
-      { id: 'denim_overall_set', slot: 'set', name: 'سالوبيت جينز وزهرة', tag: 'طقم متكامل', defaultColor: 'sky' },
+      { id: 'white_eyelet_set', slot: 'set', name: 'الطقم المخرّم الرقيق', tag: 'الأصلي', defaultColor: 'lavender' },
+      { id: 'denim_overall_set', slot: 'set', name: 'مريلة جينز وزهرة', tag: 'طقم متكامل', defaultColor: 'sky' },
       { id: 'puff_blouse', slot: 'top', name: 'بلوزة ناعمة', tag: 'قطعة علوية', defaultColor: 'cream' },
       { id: 'cute_tee', slot: 'top', name: 'تيشيرت بفيونكة', tag: 'قطعة علوية', defaultColor: 'pink' },
       { id: 'plaid_skirt', slot: 'bottom', name: 'تنورة كاروهات', tag: 'قطعة سفلية', defaultColor: 'pink' },
       { id: 'wide_pants', slot: 'bottom', name: 'بنطال واسع مريح', tag: 'قطعة سفلية', defaultColor: 'cream' },
       { id: 'denim_jeans', slot: 'bottom', name: 'بنطال جينز', tag: 'قطعة سفلية', defaultColor: 'sky' }
+    ],
+    dresses: [
+      { id: 'pink_bow_dress', slot: 'dress', name: 'الفستان الوردي', tag: 'فيونكة', defaultColor: 'pink' },
+      { id: 'white_occasion_dress', slot: 'dress', name: 'فستان المناسبات', tag: 'أبيض فاخر', defaultColor: 'cream' },
+      { id: 'floral_summer_dress', slot: 'dress', name: 'فستان صيفي مزهر', tag: 'ربيعي', defaultColor: 'cream' },
+      { id: 'purple_puff_dress', slot: 'dress', name: 'فستان الحفلة', tag: 'بنفسجي', defaultColor: 'lavender' },
+      { id: 'black_chic_dress', slot: 'dress', name: 'فستان أنيق وبسيط', tag: 'كلاسيك', defaultColor: 'charcoal' }
+    ],
+    sleepwear: [
+      { id: 'pink_pajama', slot: 'set', name: 'البيجامة الوردية', tag: 'مريحة', defaultColor: 'pink' },
+      { id: 'stitch_pajama', slot: 'set', name: 'بيجامة Stitch', tag: 'زرقاء لطيفة', defaultColor: 'sky' },
+      { id: 'star_pajama', slot: 'set', name: 'بيجامة النجوم', tag: 'هادئة', defaultColor: 'cream' }
     ],
     outerwear: [
       { id: 'none', slot: 'outerwear', name: 'بدون جاكيت', tag: 'إزالة' },
@@ -59,7 +60,7 @@
       { id: 'winter_coat', slot: 'outerwear', name: 'معطف شتوي', tag: 'أنيق', defaultColor: 'lavender' }
     ],
     shoes_bags: [
-      { id: 'white_sneakers', slot: 'shoes', name: 'حذاء رياضي وجوارب', tag: 'حذاء' },
+      { id: 'white_sneakers', slot: 'shoes', name: 'حذاء أبيض وجوارب', tag: 'الأصلي' },
       { id: 'mary_janes', slot: 'shoes', name: 'حذاء بفيونكة', tag: 'حذاء' },
       { id: 'pink_sandals', slot: 'shoes', name: 'صندل صيفي', tag: 'حذاء' },
       { id: 'none_bag', slot: 'bag', value: 'none', name: 'بدون حقيبة', tag: 'إزالة' },
@@ -82,15 +83,16 @@
       { id: 'heart_glasses', slot: 'glasses', name: 'نظارة قلوب وردية', tag: 'نظارات' },
       { id: 'round_purple_glasses', slot: 'glasses', name: 'نظارة دائرية', tag: 'نظارات' },
       { id: 'classic_black_glasses', slot: 'glasses', name: 'نظارة سوداء', tag: 'نظارات' },
-      { id: 'gold_necklace', slot: 'jewelry', name: 'القلادة الذهبية', tag: 'مجوهرات' },
-      { id: 'pearl_bracelet', slot: 'jewelry', name: 'قلادة وسوار لؤلؤ', tag: 'مجوهرات' },
+      { id: 'gold_necklace', slot: 'jewelry', name: 'قلادة الزهرة الذهبية', tag: 'مجوهرات' },
+      { id: 'pearl_bracelet', slot: 'jewelry', name: 'سوار وقلادة لؤلؤ', tag: 'مجوهرات' },
       { id: 'none_jw', slot: 'jewelry', value: 'none', name: 'بدون مجوهرات', tag: 'إزالة' }
     ]
   };
 
   let currentOutfit = loadOutfit();
   let savedLooks = loadSavedLooks();
-  let activeCategory = 'sleepwear';
+  let activeCategory = 'everyday';
+  let currentPose = 'idle'; // 'idle' | 'wave' | 'happy'
   let onChangeCallbacks = [];
 
   function cloneObj(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -125,104 +127,178 @@
     try { localStorage.setItem(STORAGE_LOOKS_KEY, JSON.stringify(savedLooks)); } catch (e) {}
   }
 
-  function buildCharacterSVG(outfitInput, uidPrefix) {
+  /* ==================== Storybook Illustrated Noor SVG ==================== */
+  function buildCharacterSVG(outfitInput, uidPrefix, poseOverride) {
     const o = outfitInput || currentOutfit;
     const uid = uidPrefix || 'noor';
-    const palSet = COLOR_PALETTES[o.colors?.set] || COLOR_PALETTES.pink;
+    const pose = poseOverride || currentPose || 'idle';
+
+    const palSet = COLOR_PALETTES[o.colors?.set] || COLOR_PALETTES.lavender;
     const palDress = COLOR_PALETTES[o.colors?.dress] || COLOR_PALETTES.pink;
     const palTop = COLOR_PALETTES[o.colors?.top] || COLOR_PALETTES.cream;
     const palBottom = COLOR_PALETTES[o.colors?.bottom] || COLOR_PALETTES.pink;
     const palOuter = COLOR_PALETTES[o.colors?.outerwear] || COLOR_PALETTES.sky;
 
+    // Right arm pose: hand-on-hip (default idle matching reference), wave, or happy raised
+    let rightArmSVG = `
+      <path d="M126 208 C102 222, 92 246, 108 266 C115 274, 127 272, 131 264 C133 259, 125 254, 120 254 C112 244, 118 231, 130 220 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.4" stroke-linejoin="round"/>
+    `;
+    let leftArmSVG = `
+      <path d="M194 208 C210 232, 217 265, 212 292 C210 301, 201 301, 199 292 C197 278, 200 256, 189 222 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.4" stroke-linejoin="round"/>
+    `;
+
+    if (pose === 'wave') {
+      rightArmSVG = `
+        <path d="M126 208 C102 195, 88 168, 94 146 C97 137, 107 138, 108 147 C109 162, 116 184, 131 198 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.4"/>
+      `;
+    } else if (pose === 'happy') {
+      rightArmSVG = `
+        <path d="M126 208 C102 188, 92 158, 100 138 C104 130, 113 132, 113 141 C112 158, 118 182, 131 198 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.4"/>
+      `;
+      leftArmSVG = `
+        <path d="M194 208 C218 188, 228 158, 220 138 C216 130, 207 132, 207 141 C208 158, 202 182, 189 198 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.4"/>
+      `;
+    }
+
+    const mouthSVG = pose === 'happy'
+      ? `<path d="M148 160 Q160 175 172 160 Z" fill="#E87A90" stroke="#B8566B" stroke-width="1.8"/><path d="M153 166 Q160 171 167 166" fill="#FF9EBB"/>`
+      : `<path d="M148 160 Q160 168 172 160" fill="none" stroke="#C26A7B" stroke-width="2.6" stroke-linecap="round"/><path d="M155 165 Q160 167 165 165" fill="none" stroke="#E598A6" stroke-width="1.5" stroke-linecap="round"/>`;
+
     return `
     <svg viewBox="0 0 320 455" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخصية نور">
       <defs>
         <radialGradient id="${uid}_skin" cx="46%" cy="38%" r="60%">
-          <stop offset="0%" stop-color="#FDE7D9"/>
-          <stop offset="70%" stop-color="#F5CEB8"/>
-          <stop offset="100%" stop-color="#E4B39A"/>
+          <stop offset="0%" stop-color="#FCE7DA"/>
+          <stop offset="68%" stop-color="#F2CBB6"/>
+          <stop offset="100%" stop-color="#DFAD95"/>
         </radialGradient>
         <linearGradient id="${uid}_limb" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#E6B69E"/>
-          <stop offset="50%" stop-color="#F8D5C2"/>
-          <stop offset="100%" stop-color="#E6B69E"/>
+          <stop offset="0%" stop-color="#E2B29A"/>
+          <stop offset="50%" stop-color="#F7D5C2"/>
+          <stop offset="100%" stop-color="#E2B29A"/>
         </linearGradient>
         <radialGradient id="${uid}_cheek" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#FF8FAB" stop-opacity="0.55"/>
+          <stop offset="0%" stop-color="#FF8FAB" stop-opacity="0.48"/>
           <stop offset="100%" stop-color="#FF8FAB" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="${uid}_hair" cx="40%" cy="30%" r="65%">
-          <stop offset="0%" stop-color="#4B2E20"/>
-          <stop offset="65%" stop-color="#2E1A11"/>
-          <stop offset="100%" stop-color="#1E100A"/>
+          <stop offset="0%" stop-color="#4A2E20"/>
+          <stop offset="65%" stop-color="#2D1910"/>
+          <stop offset="100%" stop-color="#1C0F09"/>
         </radialGradient>
         <linearGradient id="${uid}_gold" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#FFE680"/>
           <stop offset="50%" stop-color="#F5BD41"/>
           <stop offset="100%" stop-color="#C98A18"/>
         </linearGradient>
-        <filter id="${uid}_clothShadow" x="-12%" y="-10%" width="124%" height="124%">
+        <filter id="${uid}_softShadow" x="-12%" y="-10%" width="124%" height="124%">
           <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5E3A4A" flood-opacity="0.16"/>
         </filter>
       </defs>
-      <ellipse cx="160" cy="430" rx="92" ry="16" fill="#FFD1E0" opacity="0.72"/>
-      <ellipse cx="160" cy="430" rx="68" ry="10" fill="#FFB3C8" opacity="0.45"/>
+
+      <!-- Soft Floor Shadow -->
+      <ellipse cx="160" cy="432" rx="84" ry="14" fill="#F2C6D4" opacity="0.65"/>
+
+      <!-- Back Hair Layer -->
       <g class="layer-hair-back">${renderHairBack(o.hair, uid)}</g>
+
+      <!-- Body, Arms & Posed Legs -->
       <g class="layer-body">
-        <rect x="148" y="182" width="24" height="28" rx="10" fill="url(#${uid}_limb)"/>
-        <path d="M148 192 Q160 201 172 192" fill="none" stroke="#D9A389" stroke-width="2.5"/>
-        <path d="M124 214 C104 228, 96 256, 108 278 C113 286, 122 287, 127 281 C132 275, 126 266, 121 266 C115 253, 120 236, 130 226 Z" fill="url(#${uid}_limb)" stroke="#DFA98F" stroke-width="1.2"/>
-        <path d="M196 214 C216 232, 224 265, 217 294 C215 302, 207 303, 204 295 C201 286, 206 262, 190 228 Z" fill="url(#${uid}_limb)" stroke="#DFA98F" stroke-width="1.2"/>
-        <path d="M127 206 Q160 200 193 206 L198 286 Q160 294 122 286 Z" fill="url(#${uid}_skin)"/>
-        <path d="M130 282 L134 348 L131 404 L152 404 L154 348 L156 286 Z" fill="url(#${uid}_limb)"/>
-        <path d="M164 286 L166 348 L168 404 L189 404 L186 348 L190 282 Z" fill="url(#${uid}_limb)"/>
-        <ellipse cx="143" cy="346" rx="6" ry="4" fill="#FDE8DC" opacity="0.7"/>
-        <ellipse cx="177" cy="346" rx="6" ry="4" fill="#FDE8DC" opacity="0.7"/>
+        <!-- Neck -->
+        <rect x="149" y="180" width="22" height="28" rx="9" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.2"/>
+        <path d="M149 190 Q160 198 171 190" fill="none" stroke="#CFA089" stroke-width="2"/>
+
+        <!-- Arms -->
+        ${rightArmSVG}
+        ${leftArmSVG}
+
+        <!-- Torso -->
+        <path d="M128 204 Q160 198 192 204 L196 284 Q160 292 124 284 Z" fill="url(#${uid}_skin)"/>
+
+        <!-- Left Leg (slightly angled cute stance matching reference) -->
+        <path d="M132 280 L135 344 L133 398 L153 398 L155 344 L157 284 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.2"/>
+        <!-- Right Leg (slightly crossed forward matching reference) -->
+        <path d="M161 284 L163 346 L166 402 L187 402 L184 346 L188 280 Z" fill="url(#${uid}_limb)" stroke="#CFA089" stroke-width="1.2"/>
+        <ellipse cx="144" cy="342" rx="5.5" ry="3.5" fill="#FDE8DC" opacity="0.7"/>
+        <ellipse cx="174" cy="344" rx="5.5" ry="3.5" fill="#FDE8DC" opacity="0.7"/>
       </g>
-      <g class="layer-shoes" filter="url(#${uid}_clothShadow)">${renderShoes(o.shoes)}</g>
-      <g class="layer-bottoms" filter="url(#${uid}_clothShadow)">${o.mode === 'separates' ? renderBottom(o.bottom, palBottom) : ''}</g>
-      <g class="layer-tops-dresses" filter="url(#${uid}_clothShadow)">
+
+      <!-- Ruffled Socks & Sneakers -->
+      <g class="layer-shoes" filter="url(#${uid}_softShadow)">${renderShoes(o.shoes)}</g>
+
+      <!-- Separates Bottoms -->
+      <g class="layer-bottoms" filter="url(#${uid}_softShadow)">${o.mode === 'separates' ? renderBottom(o.bottom, palBottom) : ''}</g>
+
+      <!-- Main Outfit / Dress / Top -->
+      <g class="layer-tops-dresses" filter="url(#${uid}_softShadow)">
         ${o.mode === 'dress' ? renderDress(o.dress, palDress) : ''}
         ${o.mode === 'set' ? renderFullSet(o.set, palSet) : ''}
         ${o.mode === 'separates' ? renderTop(o.top, palTop) : ''}
       </g>
-      <g class="layer-outerwear" filter="url(#${uid}_clothShadow)">${renderOuterwear(o.outerwear, palOuter)}</g>
+
+      <!-- Outerwear -->
+      <g class="layer-outerwear" filter="url(#${uid}_softShadow)">${renderOuterwear(o.outerwear, palOuter)}</g>
+
+      <!-- Storybook Head & Expressive Face -->
       <g class="layer-head-face">
-        <ellipse cx="97" cy="136" rx="9" ry="13" fill="#F2C4AE" stroke="#DFA88E" stroke-width="1.2"/>
-        <ellipse cx="223" cy="136" rx="9" ry="13" fill="#F2C4AE" stroke="#DFA88E" stroke-width="1.2"/>
-        <ellipse cx="160" cy="116" rx="67" ry="64" fill="url(#${uid}_hair)"/>
-        <path d="M101 118 C101 76, 219 76, 219 118 C219 164, 192 188, 160 188 C128 188, 101 164, 101 118 Z" fill="url(#${uid}_skin)"/>
-        <path d="M120 112 Q134 106 146 111" fill="none" stroke="#4A2E20" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M174 111 Q186 106 200 112" fill="none" stroke="#4A2E20" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Cute Ears with tiny gold studs -->
+        <ellipse cx="99" cy="136" rx="8.5" ry="12.5" fill="#F2C4AE" stroke="#CFA089" stroke-width="1.3"/>
+        <circle cx="99" cy="142" r="2.2" fill="url(#${uid}_gold)"/>
+        <ellipse cx="221" cy="136" rx="8.5" ry="12.5" fill="#F2C4AE" stroke="#CFA089" stroke-width="1.3"/>
+        <circle cx="221" cy="142" r="2.2" fill="url(#${uid}_gold)"/>
+
+        <!-- Hair Crown Base -->
+        <ellipse cx="160" cy="116" rx="64" ry="61" fill="url(#${uid}_hair)"/>
+
+        <!-- Soft Child Face Contour -->
+        <path d="M103 118 C103 78, 217 78, 217 118 C217 162, 190 186, 160 186 C130 186, 103 162, 103 118 Z" fill="url(#${uid}_skin)" stroke="#D9A890" stroke-width="1.2"/>
+
+        <!-- Soft Natural Eyebrows -->
+        <path d="M120 112 Q134 106 146 111" fill="none" stroke="#3D2418" stroke-width="3" stroke-linecap="round"/>
+        <path d="M174 111 Q186 106 200 112" fill="none" stroke="#3D2418" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Expressive Warm Dark Eyes with Catchlights & Lashes -->
         <g>
-          <ellipse cx="134" cy="130" rx="13" ry="14.5" fill="#FFFFFF"/>
-          <ellipse cx="134.5" cy="130.5" rx="10.2" ry="11.8" fill="#3B2114"/>
-          <circle cx="134.5" cy="131" r="6" fill="#1C0E08"/>
-          <circle cx="130.5" cy="125.5" r="3.8" fill="#FFFFFF"/>
-          <circle cx="138.5" cy="134" r="1.7" fill="#FFFFFF"/>
-          <path d="M120 126 Q134 113 148 125" fill="none" stroke="#24130B" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M120 125 L116 121 M124 121 L121 117" stroke="#24130B" stroke-width="2" stroke-linecap="round"/>
-          <ellipse cx="186" cy="130" rx="13" ry="14.5" fill="#FFFFFF"/>
-          <ellipse cx="185.5" cy="130.5" rx="10.2" ry="11.8" fill="#3B2114"/>
-          <circle cx="185.5" cy="131" r="6" fill="#1C0E08"/>
-          <circle cx="181.5" cy="125.5" r="3.8" fill="#FFFFFF"/>
-          <circle cx="189.5" cy="134" r="1.7" fill="#FFFFFF"/>
-          <path d="M172 125 Q186 113 200 126" fill="none" stroke="#24130B" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M200 125 L204 121 M196 121 L199 117" stroke="#24130B" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="134" cy="130" rx="12.5" ry="13.8" fill="#FFFFFF"/>
+          <ellipse cx="134.5" cy="130.5" rx="9.8" ry="11.2" fill="#3B2114"/>
+          <circle cx="134.5" cy="131" r="5.6" fill="#180C06"/>
+          <circle cx="130.5" cy="126" r="3.6" fill="#FFFFFF"/>
+          <circle cx="138" cy="134" r="1.6" fill="#FFFFFF"/>
+          <path d="M120 126 Q134 114 147 125" fill="none" stroke="#24130B" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M120 125 L116 121 M124 121 L121 117" stroke="#24130B" stroke-width="1.8" stroke-linecap="round"/>
+
+          <ellipse cx="186" cy="130" rx="12.5" ry="13.8" fill="#FFFFFF"/>
+          <ellipse cx="185.5" cy="130.5" rx="9.8" ry="11.2" fill="#3B2114"/>
+          <circle cx="185.5" cy="131" r="5.6" fill="#180C06"/>
+          <circle cx="181.5" cy="126" r="3.6" fill="#FFFFFF"/>
+          <circle cx="189" cy="134" r="1.6" fill="#FFFFFF"/>
+          <path d="M173 125 Q186 114 200 126" fill="none" stroke="#24130B" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M200 125 L204 121 M196 121 L199 117" stroke="#24130B" stroke-width="1.8" stroke-linecap="round"/>
         </g>
-        <path d="M157 144 Q160 147 163 144" fill="none" stroke="#D59A82" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="160" cy="141" rx="2.5" ry="1.5" fill="#FFF3EB" opacity="0.75"/>
-        <ellipse cx="118" cy="147" rx="12" ry="7" fill="url(#${uid}_cheek)"/>
-        <ellipse cx="202" cy="147" rx="12" ry="7" fill="url(#${uid}_cheek)"/>
-        <path d="M148 161 Q160 170 172 161" fill="none" stroke="#C96B7C" stroke-width="3" stroke-linecap="round"/>
-        <path d="M155 167 Q160 169 165 167" fill="none" stroke="#E598A6" stroke-width="1.6" stroke-linecap="round"/>
+
+        <!-- Cute Button Nose -->
+        <path d="M157 143 Q160 146 163 143" fill="none" stroke="#CFA089" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="160" cy="140" rx="2.4" ry="1.4" fill="#FFF3EB" opacity="0.7"/>
+
+        <!-- Soft Rosy Cheeks -->
+        <ellipse cx="118" cy="146" rx="11.5" ry="6.5" fill="url(#${uid}_cheek)"/>
+        <ellipse cx="202" cy="146" rx="11.5" ry="6.5" fill="url(#${uid}_cheek)"/>
+
+        <!-- Sweet Smile -->
+        ${mouthSVG}
       </g>
+
+      <!-- Curly Double Puffs & Baby Hair Framing -->
       <g class="layer-hair-front">${renderHairFront(o.hair, uid)}</g>
-      <g class="layer-headwear-glasses" filter="url(#${uid}_clothShadow)">
+
+      <!-- Headwear & Glasses -->
+      <g class="layer-headwear-glasses" filter="url(#${uid}_softShadow)">
         ${renderHeadwear(o.headwear, uid)}
         ${renderGlasses(o.glasses)}
       </g>
-      <g class="layer-jewelry-bags" filter="url(#${uid}_clothShadow)">
+
+      <!-- Gold Flower Necklace & Bags -->
+      <g class="layer-jewelry-bags" filter="url(#${uid}_softShadow)">
         ${renderJewelry(o.jewelry, uid)}
         ${renderBag(o.bag)}
       </g>
@@ -234,7 +310,6 @@
       return `
         <path d="M92 125 C76 175, 82 238, 106 262 C122 276, 198 276, 214 262 C238 238, 244 175, 228 125 Z" fill="url(#${uid}_hair)"/>
         <circle cx="94" cy="220" r="18" fill="#2E1A11"/><circle cx="226" cy="220" r="18" fill="#2E1A11"/>
-        <circle cx="105" cy="248" r="16" fill="#25140D"/><circle cx="215" cy="248" r="16" fill="#25140D"/>
       `;
     }
     if (hairId === 'twin_braids') {
@@ -255,21 +330,24 @@
 
   function renderHairFront(hairId, uid) {
     const curlyBangs = `
-      <path d="M101 118 C102 74, 144 64, 160 76 C176 64, 218 74, 219 118 C212 96, 192 88, 178 96 C171 86, 163 86, 160 94 C157 86, 149 86, 142 96 C128 88, 108 96, 101 118 Z" fill="url(#${uid}_hair)"/>
-      <path d="M160 68 L160 92" stroke="#5C3B2A" stroke-width="2" stroke-linecap="round"/>
-      <path d="M126 92 Q122 103 130 105" fill="none" stroke="#2B1810" stroke-width="3" stroke-linecap="round"/>
-      <path d="M145 90 Q143 101 150 103" fill="none" stroke="#2B1810" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M175 90 Q177 101 170 103" fill="none" stroke="#2B1810" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M194 92 Q198 103 190 105" fill="none" stroke="#2B1810" stroke-width="3" stroke-linecap="round"/>
+      <path d="M103 118 C104 75, 144 65, 160 77 C176 65, 216 75, 217 118 C210 96, 191 88, 178 96 C171 86, 163 86, 160 94 C157 86, 149 86, 142 96 C129 88, 110 96, 103 118 Z" fill="url(#${uid}_hair)"/>
+      <path d="M160 68 L160 91" stroke="#5C3B2A" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Soft curly baby-hair tendrils framing forehead -->
+      <path d="M123 93 Q119 103 127 105" fill="none" stroke="#2B1810" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M143 90 Q141 100 148 102" fill="none" stroke="#2B1810" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M177 90 Q179 100 172 102" fill="none" stroke="#2B1810" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M197 93 Q201 103 193 105" fill="none" stroke="#2B1810" stroke-width="2.6" stroke-linecap="round"/>
     `;
     if (hairId === 'double_buns') {
       return `
-        <circle cx="110" cy="64" r="27" fill="url(#${uid}_hair)"/>
-        <circle cx="102" cy="56" r="11" fill="#4B2E20" opacity="0.6"/>
-        <circle cx="210" cy="64" r="27" fill="url(#${uid}_hair)"/>
-        <circle cx="218" cy="56" r="11" fill="#4B2E20" opacity="0.6"/>
-        <circle cx="124" cy="83" r="8.5" fill="#FF8FAB" stroke="#FFFFFF" stroke-width="1.5"/>
-        <circle cx="196" cy="83" r="8.5" fill="#B892FF" stroke="#FFFFFF" stroke-width="1.5"/>
+        <!-- Textured Curly Double Buns / Puffs -->
+        <circle cx="111" cy="65" r="25" fill="url(#${uid}_hair)"/>
+        <circle cx="101" cy="57" r="11" fill="#3D2418"/><circle cx="119" cy="55" r="10" fill="#2D1910"/>
+        <circle cx="209" cy="65" r="25" fill="url(#${uid}_hair)"/>
+        <circle cx="219" cy="57" r="11" fill="#3D2418"/><circle cx="201" cy="55" r="10" fill="#2D1910"/>
+        <!-- Signature Pink & Lavender Hair Ties -->
+        <circle cx="124" cy="83" r="7.5" fill="#FF8FAB" stroke="#FFFFFF" stroke-width="1.5"/>
+        <circle cx="196" cy="83" r="7.5" fill="#B892FF" stroke="#FFFFFF" stroke-width="1.5"/>
         ${curlyBangs}
       `;
     }
@@ -282,58 +360,68 @@
   function renderShoes(shoesId) {
     if (shoesId === 'mary_janes') {
       return `
-        <rect x="131" y="382" width="21" height="24" rx="4" fill="#FFFFFF"/>
-        <rect x="168" y="382" width="21" height="24" rx="4" fill="#FFFFFF"/>
-        <path d="M126 404 Q141 398 155 404 L156 422 Q140 427 124 422 Z" fill="#FF8FAB" stroke="#D95D82" stroke-width="1.5"/>
-        <path d="M165 404 Q179 398 194 404 L196 422 Q180 427 164 422 Z" fill="#FF8FAB" stroke="#D95D82" stroke-width="1.5"/>
-        <circle cx="140" cy="409" r="3.5" fill="#FFFFFF"/><circle cx="180" cy="409" r="3.5" fill="#FFFFFF"/>
+        <rect x="132" y="378" width="21" height="22" rx="4" fill="#FFFFFF"/>
+        <rect x="166" y="382" width="21" height="22" rx="4" fill="#FFFFFF"/>
+        <path d="M127 400 Q142 394 156 400 L157 418 Q141 423 125 418 Z" fill="#FF8FAB" stroke="#D95D82" stroke-width="1.5"/>
+        <path d="M163 404 Q177 398 192 404 L194 422 Q178 427 162 422 Z" fill="#FF8FAB" stroke="#D95D82" stroke-width="1.5"/>
+        <circle cx="141" cy="405" r="3.5" fill="#FFFFFF"/><circle cx="178" cy="409" r="3.5" fill="#FFFFFF"/>
       `;
     }
     if (shoesId === 'pink_sandals') {
       return `
-        <path d="M126 412 L155 412 L156 423 L124 423 Z" fill="#F5C6A5"/>
-        <path d="M165 412 L194 412 L196 423 L164 423 Z" fill="#F5C6A5"/>
-        <path d="M128 407 Q141 402 153 407" fill="none" stroke="#FF8FAB" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M167 407 Q179 402 192 407" fill="none" stroke="#FF8FAB" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M127 408 L156 408 L157 419 L125 419 Z" fill="#F5C6A5"/>
+        <path d="M163 412 L192 412 L194 423 L162 423 Z" fill="#F5C6A5"/>
+        <path d="M129 403 Q142 398 154 403" fill="none" stroke="#FF8FAB" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M165 407 Q177 402 190 407" fill="none" stroke="#FF8FAB" stroke-width="4.5" stroke-linecap="round"/>
       `;
     }
+    // Signature Ruffled White Ankle Socks & Chunky White Sneakers (matching reference)
     return `
-      <rect x="130" y="376" width="23" height="28" rx="4" fill="#FFFFFF" stroke="#E8DCE2" stroke-width="1"/>
-      <path d="M129 377 Q135 372 141 377 Q147 372 154 377" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-      <rect x="167" y="376" width="23" height="28" rx="4" fill="#FFFFFF" stroke="#E8DCE2" stroke-width="1"/>
-      <path d="M166 377 Q172 372 178 377 Q184 372 191 377" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M123 403 Q141 395 156 403 L158 424 Q140 429 121 424 Z" fill="#FFFFFF" stroke="#DDD2D8" stroke-width="1.5"/>
-      <path d="M121 417 L158 417 L158 424 Q140 429 121 424 Z" fill="#F5EFF2"/>
-      <path d="M134 405 L146 405 M134 410 L146 410" stroke="#D5C8CF" stroke-width="2" stroke-linecap="round"/>
-      <path d="M164 403 Q179 395 197 403 L199 424 Q180 429 162 424 Z" fill="#FFFFFF" stroke="#DDD2D8" stroke-width="1.5"/>
-      <path d="M162 417 L199 417 L199 424 Q180 429 162 424 Z" fill="#F5EFF2"/>
-      <path d="M174 405 L186 405 M174 410 L186 410" stroke="#D5C8CF" stroke-width="2" stroke-linecap="round"/>
+      <rect x="131" y="372" width="22" height="26" rx="4" fill="#FFFFFF" stroke="#E2D4DC" stroke-width="1.1"/>
+      <path d="M130 373 Q136 368 142 373 Q148 368 154 373" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="165" y="376" width="22" height="26" rx="4" fill="#FFFFFF" stroke="#E2D4DC" stroke-width="1.1"/>
+      <path d="M164 377 Q170 372 176 377 Q182 372 188 377" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Left Sneaker -->
+      <path d="M124 398 Q142 390 157 398 L159 420 Q141 425 122 420 Z" fill="#FFFFFF" stroke="#D6C8D0" stroke-width="1.5"/>
+      <path d="M122 413 L159 413 L159 420 Q141 425 122 420 Z" fill="#F5EFF3"/>
+      <path d="M135 400 L147 400 M135 405 L147 405" stroke="#CFC0C8" stroke-width="2" stroke-linecap="round"/>
+      <!-- Right Forward Sneaker -->
+      <path d="M162 403 Q177 395 195 403 L197 425 Q178 430 160 425 Z" fill="#FFFFFF" stroke="#D6C8D0" stroke-width="1.5"/>
+      <path d="M160 418 L197 418 L197 425 Q178 430 160 425 Z" fill="#F5EFF3"/>
+      <path d="M172 405 L184 405 M172 410 L184 410" stroke="#CFC0C8" stroke-width="2" stroke-linecap="round"/>
     `;
   }
 
   function renderFullSet(setId, pal) {
     if (setId === 'white_eyelet_set') {
-      const mainC = pal.base === '#FF9EBB' ? '#FFFDFB' : pal.base;
-      const borderC = pal.dark === '#E26A8E' ? '#E4D8DF' : pal.dark;
+      // Signature Eyelet Ruffle Sleeveless Top & Wide Culotte Shorts from reference!
+      const mainC = pal.base === '#D4C2FC' ? '#ECE4FD' : pal.base;
+      const borderC = pal.dark === '#9A7BE0' ? '#B9A4EB' : pal.dark;
       return `
-        <path d="M124 274 L196 274 L204 348 Q182 354 162 346 L160 315 L158 346 Q138 354 116 348 Z" fill="${mainC}" stroke="${borderC}" stroke-width="1.5"/>
-        <g fill="#EBC5B0">
-          <circle cx="126" cy="340" r="2.6"/><circle cx="138" cy="342" r="2.6"/><circle cx="150" cy="340" r="2.6"/>
-          <circle cx="170" cy="340" r="2.6"/><circle cx="182" cy="342" r="2.6"/><circle cx="194" cy="340" r="2.6"/>
+        <!-- Wide Culotte Shorts with Eyelet Scalloped Hem -->
+        <path d="M125 274 L195 274 L203 346 Q182 353 162 345 L160 315 L158 345 Q138 353 117 346 Z" fill="${mainC}" stroke="${borderC}" stroke-width="1.5"/>
+        <g fill="#E6BFA8">
+          <circle cx="127" cy="338" r="2.5"/><circle cx="139" cy="340" r="2.5"/><circle cx="151" cy="338" r="2.5"/>
+          <circle cx="169" cy="338" r="2.5"/><circle cx="181" cy="340" r="2.5"/><circle cx="193" cy="338" r="2.5"/>
         </g>
-        <path d="M128 205 L143 205 Q160 216 177 205 L192 205 L197 264 L203 282 Q180 290 160 284 Q140 290 117 282 L123 264 Z" fill="${mainC}" stroke="${borderC}" stroke-width="1.5"/>
-        <g fill="#EBC5B0" opacity="0.85">
-          <circle cx="160" cy="238" r="4"/>
-          <circle cx="151" cy="233" r="2.5"/><circle cx="169" cy="233" r="2.5"/>
-          <circle cx="151" cy="244" r="2.5"/><circle cx="169" cy="244" r="2.5"/>
-          <circle cx="160" cy="227" r="2.5"/><circle cx="160" cy="249" r="2.5"/>
+        <!-- Sleeveless Ruffle Peplum Top with Center Eyelet Flower Medallion -->
+        <path d="M128 204 L143 204 Q160 215 177 204 L192 204 L196 262 L202 280 Q180 288 160 282 Q140 288 118 280 L124 262 Z" fill="${mainC}" stroke="${borderC}" stroke-width="1.5"/>
+        <!-- Shoulder Flutter Ruffles -->
+        <path d="M128 204 Q118 214 125 224" fill="none" stroke="${borderC}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M192 204 Q202 214 195 224" fill="none" stroke="${borderC}" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Center Eyelet Flower Embroidery -->
+        <g fill="#E6BFA8" opacity="0.88">
+          <circle cx="160" cy="238" r="3.8"/>
+          <circle cx="151" cy="233" r="2.3"/><circle cx="169" cy="233" r="2.3"/>
+          <circle cx="151" cy="244" r="2.3"/><circle cx="169" cy="244" r="2.3"/>
+          <circle cx="160" cy="227" r="2.3"/><circle cx="160" cy="249" r="2.3"/>
         </g>
       `;
     }
     if (setId === 'stitch_pajama') {
       return `
-        <path d="M123 276 L197 276 L200 374 L165 374 L160 316 L155 374 L120 374 Z" fill="#7CC6FE" stroke="#539EDB" stroke-width="1.5"/>
-        <path d="M124 205 Q160 212 196 205 L206 236 L192 242 L195 284 Q160 290 125 284 L128 242 L114 236 Z" fill="#7CC6FE" stroke="#539EDB" stroke-width="1.5"/>
+        <path d="M124 276 L196 276 L199 372 L165 372 L160 316 L155 372 L121 372 Z" fill="#7CC6FE" stroke="#539EDB" stroke-width="1.5"/>
+        <path d="M125 205 Q160 212 195 205 L205 236 L191 242 L194 284 Q160 290 126 284 L129 242 L115 236 Z" fill="#7CC6FE" stroke="#539EDB" stroke-width="1.5"/>
         <ellipse cx="160" cy="252" rx="22" ry="26" fill="#CBEAFF"/>
         <path d="M132 206 C116 196, 114 214, 130 216 Z" fill="#539EDB"/>
         <path d="M188 206 C204 196, 206 214, 190 216 Z" fill="#539EDB"/>
@@ -341,8 +429,8 @@
     }
     if (setId === 'star_pajama') {
       return `
-        <path d="M123 276 L197 276 L199 374 L164 374 L160 316 L156 374 L121 374 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
-        <path d="M124 205 Q160 214 196 205 L206 236 L192 242 L195 284 Q160 290 125 284 L128 242 L114 236 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
+        <path d="M124 276 L196 276 L198 372 L164 372 L160 316 L156 372 L122 372 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
+        <path d="M125 205 Q160 214 195 205 L205 236 L191 242 L194 284 Q160 290 126 284 L129 242 L115 236 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
         <g fill="#FFD166">
           <circle cx="142" cy="235" r="3.5"/><circle cx="176" cy="244" r="3.5"/><circle cx="152" cy="264" r="3.5"/>
           <circle cx="140" cy="318" r="3.5"/><circle cx="180" cy="336" r="3.5"/>
@@ -351,17 +439,17 @@
     }
     if (setId === 'denim_overall_set') {
       return `
-        <path d="M124 205 Q160 213 196 205 L205 234 L191 240 L191 278 L129 278 L129 240 L115 234 Z" fill="#FFFDFB" stroke="#E2D5DC" stroke-width="1.4"/>
-        <path d="M134 226 L186 226 L196 280 L201 334 L164 334 L160 304 L156 334 L119 334 L124 280 Z" fill="#6898D6" stroke="#4873AD" stroke-width="1.6"/>
+        <path d="M125 205 Q160 213 195 205 L204 234 L190 240 L190 278 L130 278 L130 240 L116 234 Z" fill="#FFFDFB" stroke="#E2D5DC" stroke-width="1.4"/>
+        <path d="M134 226 L186 226 L196 280 L200 334 L164 334 L160 304 L156 334 L120 334 L124 280 Z" fill="#6898D6" stroke="#4873AD" stroke-width="1.6"/>
         <rect x="136" y="205" width="8" height="24" rx="3" fill="#6898D6" stroke="#4873AD" stroke-width="1.2"/>
         <rect x="176" y="205" width="8" height="24" rx="3" fill="#6898D6" stroke="#4873AD" stroke-width="1.2"/>
         <circle cx="160" cy="252" r="9" fill="#FFFFFF"/><circle cx="160" cy="252" r="4" fill="#FFD166"/>
       `;
     }
     return `
-      <path d="M123 276 L197 276 L200 374 L165 374 L160 318 L155 374 L120 374 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
-      <path d="M120 366 L155 366 M165 366 L200 366" stroke="${pal.trim}" stroke-width="3"/>
-      <path d="M124 205 Q160 214 196 205 L207 236 L192 242 L195 284 Q160 291 125 284 L128 242 L113 236 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
+      <path d="M124 276 L196 276 L199 372 L165 372 L160 318 L155 372 L121 372 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
+      <path d="M121 364 L155 364 M165 364 L199 364" stroke="${pal.trim}" stroke-width="3"/>
+      <path d="M125 205 Q160 214 195 205 L206 236 L191 242 L194 284 Q160 291 126 284 L129 242 L114 236 Z" fill="${pal.base}" stroke="${pal.dark}" stroke-width="1.5"/>
       <path d="M138 206 Q149 221 160 214 Q171 221 182 206" fill="${pal.trim}" stroke="${pal.dark}" stroke-width="1.2"/>
       <line x1="160" y1="214" x2="160" y2="285" stroke="${pal.trim}" stroke-width="2"/>
       <circle cx="160" cy="230" r="2.6" fill="#FFFFFF"/><circle cx="160" cy="248" r="2.6" fill="#FFFFFF"/><circle cx="160" cy="266" r="2.6" fill="#FFFFFF"/>
@@ -514,12 +602,19 @@
 
   function renderJewelry(jwId, uid) {
     if (!jwId || jwId === 'none') return '';
+    // Gold Flower Pendant Necklace (matching reference image!)
     const necklace = `
-      <path d="M144 196 Q160 218 176 196" fill="none" stroke="url(#${uid}_gold)" stroke-width="2.2"/>
-      <circle cx="160" cy="212" r="4.5" fill="url(#${uid}_gold)"/>
+      <path d="M145 196 Q160 218 175 196" fill="none" stroke="url(#${uid}_gold)" stroke-width="2.1"/>
+      <g transform="translate(160, 213)">
+        <circle cx="-3" cy="-2" r="2.6" fill="url(#${uid}_gold)"/>
+        <circle cx="3" cy="-2" r="2.6" fill="url(#${uid}_gold)"/>
+        <circle cx="-3" cy="3" r="2.6" fill="url(#${uid}_gold)"/>
+        <circle cx="3" cy="3" r="2.6" fill="url(#${uid}_gold)"/>
+        <circle cx="0" cy="0.5" r="2.2" fill="#FFFDF5"/>
+      </g>
     `;
     if (jwId === 'pearl_bracelet') {
-      return necklace + `<circle cx="212" cy="285" r="2.5" fill="#FFFFFF" stroke="#D9C2CC" stroke-width="0.8"/><circle cx="216" cy="287" r="2.5" fill="#FFFFFF" stroke="#D9C2CC" stroke-width="0.8"/>`;
+      return necklace + `<circle cx="208" cy="285" r="2.5" fill="#FFFFFF" stroke="#D9C2CC" stroke-width="0.8"/><circle cx="212" cy="287" r="2.5" fill="#FFFFFF" stroke="#D9C2CC" stroke-width="0.8"/>`;
     }
     return necklace;
   }
@@ -528,7 +623,7 @@
     if (!bagId || bagId === 'none') return '';
     if (bagId === 'bear_bag') {
       return `
-        <g transform="translate(216, 294)">
+        <g transform="translate(214, 294)">
           <circle cx="-9" cy="-10" r="6" fill="#B57B52"/><circle cx="9" cy="-10" r="6" fill="#B57B52"/>
           <circle cx="0" cy="0" r="15" fill="#C98E63" stroke="#99623B" stroke-width="1.5"/>
           <ellipse cx="0" cy="3" rx="6" ry="4.5" fill="#F5DEC9"/>
@@ -538,7 +633,7 @@
     }
     if (bagId === 'white_flower_bag') {
       return `
-        <g transform="translate(216, 296)">
+        <g transform="translate(214, 296)">
           <path d="M-8 -10 Q0 -22 8 -10" fill="none" stroke="#D4B8C4" stroke-width="2.5"/>
           <rect x="-14" y="-10" width="28" height="22" rx="6" fill="#FFFDFB" stroke="#DECBD3" stroke-width="1.5"/>
           <circle cx="0" cy="2" r="4.5" fill="#FF9EBB"/>
@@ -547,14 +642,14 @@
     }
     if (bagId === 'mini_backpack') {
       return `
-        <g transform="translate(214, 296)">
+        <g transform="translate(212, 296)">
           <rect x="-12" y="-12" width="24" height="26" rx="8" fill="#B892FF" stroke="#8C64D9" stroke-width="1.5"/>
           <rect x="-8" y="0" width="16" height="10" rx="4" fill="#DFD0FF"/>
         </g>
       `;
     }
     return `
-      <g transform="translate(216, 296)">
+      <g transform="translate(214, 296)">
         <path d="M-8 -10 Q0 -22 8 -10" fill="none" stroke="#E05A80" stroke-width="2.5"/>
         <rect x="-14" y="-10" width="28" height="22" rx="6" fill="#FF9EBB" stroke="#E05A80" stroke-width="1.5"/>
         <path d="M-6 0 L0 4 L6 0 L5 7 L0 4 L-5 7 Z" fill="#FFFFFF"/>
@@ -569,7 +664,7 @@
     }
     if (item.slot === 'set') {
       if (val === 'white_eyelet_set') {
-        return `<svg viewBox="0 0 60 60"><path d="M18 10 L42 10 L45 30 L15 30 Z" fill="#FFFDFB" stroke="#D5C6CE" stroke-width="2"/><path d="M16 32 L44 32 L47 50 L31 50 L30 40 L29 50 L13 50 Z" fill="#FFFDFB" stroke="#D5C6CE" stroke-width="2"/></svg>`;
+        return `<svg viewBox="0 0 60 60"><path d="M18 10 L42 10 L45 30 L15 30 Z" fill="#ECE4FD" stroke="#B9A4EB" stroke-width="2"/><path d="M16 32 L44 32 L47 50 L31 50 L30 40 L29 50 L13 50 Z" fill="#ECE4FD" stroke="#B9A4EB" stroke-width="2"/></svg>`;
       }
       if (val === 'stitch_pajama') {
         return `<svg viewBox="0 0 60 60"><rect x="15" y="12" width="30" height="36" rx="8" fill="#7CC6FE" stroke="#4B92CC" stroke-width="2"/><ellipse cx="30" cy="32" rx="9" ry="11" fill="#CBEAFF"/></svg>`;
@@ -620,6 +715,7 @@
     } else {
       currentOutfit[slot] = val;
     }
+    currentPose = 'idle';
     saveOutfitState();
     refreshClosetUI();
   }
@@ -673,17 +769,21 @@
     currentOutfit.glasses = pickVal(WARDROBE_CATALOG.accessories.filter((i) => i.slot === 'glasses'));
     currentOutfit.outerwear = 'none';
 
+    currentPose = 'happy';
     saveOutfitState();
     refreshClosetUI();
     triggerSparkleBurst();
+    setTimeout(() => { currentPose = 'idle'; refreshClosetUI(); }, 1300);
   }
 
   function saveCurrentLook() {
     const lookEntry = { id: 'look_' + Date.now(), label: 'إطلالة ' + (savedLooks.length + 1), outfit: cloneObj(currentOutfit) };
     savedLooks.unshift(lookEntry);
     persistSavedLooks();
+    currentPose = 'happy';
     refreshClosetUI();
     triggerSparkleBurst();
+    setTimeout(() => { currentPose = 'idle'; refreshClosetUI(); }, 1300);
     return lookEntry;
   }
 
@@ -691,9 +791,11 @@
     const found = savedLooks.find((l) => l.id === lookId);
     if (!found) return;
     currentOutfit = cloneObj(found.outfit);
+    currentPose = 'happy';
     saveOutfitState();
     refreshClosetUI();
     triggerSparkleBurst();
+    setTimeout(() => { currentPose = 'idle'; refreshClosetUI(); }, 1200);
   }
 
   function deleteSavedLook(lookId) {
@@ -723,15 +825,12 @@
 
   function refreshClosetUI() {
     const stage = document.getElementById('closet-character-stage');
-    if (stage) stage.innerHTML = buildCharacterSVG(currentOutfit, 'stage');
-
-    const splashStage = document.getElementById('splash-noor-avatar');
-    if (splashStage) splashStage.innerHTML = buildCharacterSVG(currentOutfit, 'splash');
+    if (stage) stage.innerHTML = buildCharacterSVG(currentOutfit, 'stage', currentPose);
 
     const countBadge = document.getElementById('looks-count-badge');
     if (countBadge) countBadge.textContent = String(savedLooks.length);
 
-    const activeColorKey = currentOutfit.colors[currentOutfit.activeColorSlot] || 'pink';
+    const activeColorKey = currentOutfit.colors[currentOutfit.activeColorSlot] || 'lavender';
     document.querySelectorAll('#closet-color-bar .color-dot').forEach((dot) => {
       dot.classList.toggle('active', dot.dataset.color === activeColorKey);
     });
@@ -746,7 +845,7 @@
       }
       grid.innerHTML = savedLooks.map((look, idx) => `
         <div class="look-card">
-          <div class="look-preview-mini">${buildCharacterSVG(look.outfit, 'lk' + idx)}</div>
+          <div class="look-preview-mini">${buildCharacterSVG(look.outfit, 'lk' + idx, 'idle')}</div>
           <div class="item-name">${look.label}</div>
           <div class="look-actions-row">
             <button type="button" class="btn-wear-look" data-wear-look="${look.id}">ارتداء</button>
@@ -807,8 +906,8 @@
 
   window.NoorCharacter = {
     getOutfit: () => cloneObj(currentOutfit),
-    renderFullSVG: (uid) => buildCharacterSVG(currentOutfit, uid || 'noor_full'),
-    renderMiniSVG: (uid) => buildCharacterSVG(currentOutfit, uid || 'noor_mini'),
+    renderFullSVG: (uid, pose) => buildCharacterSVG(currentOutfit, uid || 'noor_full', pose),
+    renderMiniSVG: (uid, pose) => buildCharacterSVG(currentOutfit, uid || 'noor_mini', pose),
     onChange: (cb) => { if (typeof cb === 'function') onChangeCallbacks.push(cb); },
     init: initClosetUI,
     refresh: refreshClosetUI

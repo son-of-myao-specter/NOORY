@@ -2,6 +2,20 @@
   'use strict';
 
   const HIGH_SCORE_KEY = 'noory_stars_highscore_v1';
+  const DPR = 3;
+
+  function setupHiDPI(canvas, logicalW, logicalH) {
+    if (!canvas) return null;
+    if (canvas.width !== logicalW * DPR) {
+      canvas.width = logicalW * DPR;
+      canvas.height = logicalH * DPR;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    return ctx;
+  }
 
   /* ==================== Game 1: Safe Interactive Digital Fireworks ==================== */
   let fwAnimId = null;
@@ -19,13 +33,12 @@
 
   function spawnFireworkBurst(x, y) {
     const palette = FW_PALETTES[fwColorMode] || FW_PALETTES.rainbow;
-    const count = 34;
+    const count = 36;
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
       const speed = 1.6 + Math.random() * 3.4;
       fwParticles.push({
-        x,
-        y,
+        x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         alpha: 1,
@@ -38,11 +51,12 @@
   function startFireworksLoop() {
     const canvas = document.getElementById('game-fireworks-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const LW = 320, LH = 320;
+    const ctx = setupHiDPI(canvas, LW, LH);
 
     if (fwParticles.length === 0) {
-      spawnFireworkBurst(canvas.width * 0.35, canvas.height * 0.38);
-      spawnFireworkBurst(canvas.width * 0.65, canvas.height * 0.32);
+      spawnFireworkBurst(LW * 0.35, LH * 0.38);
+      spawnFireworkBurst(LW * 0.65, LH * 0.32);
     }
 
     function loop(ts) {
@@ -51,21 +65,18 @@
 
       if (screenActive && panelVisible) {
         ctx.fillStyle = 'rgba(28, 33, 62, 0.24)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, LW, LH);
 
         if (fwAutoPlay && ts - fwLastAutoTime > 1150) {
           fwLastAutoTime = ts;
-          spawnFireworkBurst(
-            55 + Math.random() * (canvas.width - 110),
-            45 + Math.random() * (canvas.height * 0.55)
-          );
+          spawnFireworkBurst(55 + Math.random() * (LW - 110), 45 + Math.random() * (LH * 0.55));
         }
 
         for (let i = fwParticles.length - 1; i >= 0; i--) {
           const p = fwParticles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.045; // gentle gravity
+          p.vy += 0.045;
           p.alpha -= 0.016;
           if (p.alpha <= 0) {
             fwParticles.splice(i, 1);
@@ -90,11 +101,12 @@
   function initFireworksGame() {
     const canvas = document.getElementById('game-fireworks-canvas');
     if (!canvas) return;
+    const LW = 320, LH = 320;
 
     const handleTap = (clientX, clientY) => {
       const rect = canvas.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * canvas.width;
-      const y = ((clientY - rect.top) / rect.height) * canvas.height;
+      const x = ((clientX - rect.left) / rect.width) * LW;
+      const y = ((clientY - rect.top) / rect.height) * LH;
       spawnFireworkBurst(x, y);
       if (window.NooryApp && window.NooryApp.playStepChime) window.NooryApp.playStepChime();
     };
@@ -110,7 +122,7 @@
       btn.addEventListener('click', () => {
         fwColorMode = btn.dataset.fwColor;
         document.querySelectorAll('[data-fw-color]').forEach((b) => b.classList.toggle('active', b === btn));
-        spawnFireworkBurst(canvas.width / 2, canvas.height * 0.4);
+        spawnFireworkBurst(LW / 2, LH * 0.4);
       });
     });
 
@@ -145,12 +157,11 @@
   }
 
   function resetStarsGame() {
-    const canvas = document.getElementById('game-stars-canvas');
     starsScore = 0;
     starsLives = 3;
     fallingObjects = [];
     spawnCounter = 0;
-    playerX = canvas ? canvas.width / 2 : 160;
+    playerX = 160;
     starsRunning = true;
     const overlay = document.getElementById('stars-gameover-overlay');
     if (overlay) overlay.classList.add('hidden');
@@ -160,25 +171,23 @@
   function startStarsLoop() {
     const canvas = document.getElementById('game-stars-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const LW = 320, LH = 330;
+    const ctx = setupHiDPI(canvas, LW, LH);
 
     function step() {
       const screenActive = document.getElementById('screen-games')?.classList.contains('active');
       const panelVisible = !document.getElementById('game-panel-stars')?.classList.contains('hidden');
 
       if (screenActive && panelVisible && starsRunning) {
-        // Sky background
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        const grad = ctx.createLinearGradient(0, 0, 0, LH);
         grad.addColorStop(0, '#E3F3FF');
         grad.addColorStop(1, '#FFF5F8');
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, LW, LH);
 
-        // Soft ground strip
         ctx.fillStyle = '#B8E994';
-        ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+        ctx.fillRect(0, LH - 26, LW, 26);
 
-        // Spawn stars, bonus hearts, and sleepy cloud obstacles
         spawnCounter++;
         const spawnInterval = Math.max(24, 48 - Math.floor(starsScore / 15));
         if (spawnCounter >= spawnInterval) {
@@ -190,21 +199,23 @@
 
           fallingObjects.push({
             kind,
-            x: 28 + Math.random() * (canvas.width - 56),
+            x: 28 + Math.random() * (LW - 56),
             y: -20,
             vy: 2.3 + Math.random() * 1.8 + Math.min(2.2, starsScore * 0.03)
           });
         }
 
-        // Draw Cute Noor Player Character at bottom
-        const py = canvas.height - 46;
+        const py = LH - 46;
         ctx.save();
         ctx.translate(playerX, py);
-        // Cute double buns & face icon synced with Noor
         ctx.fillStyle = '#2E1A11';
         ctx.beginPath();
         ctx.arc(-15, -18, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
         ctx.arc(15, -18, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
         ctx.arc(0, -4, 18, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FF8FAB';
@@ -224,12 +235,10 @@
         ctx.arc(-5, -2, 2.2, 0, Math.PI * 2);
         ctx.arc(5, -2, 2.2, 0, Math.PI * 2);
         ctx.fill();
-        // Catch basket
         ctx.fillStyle = '#FFD166';
         ctx.fillRect(-20, 10, 40, 14);
         ctx.restore();
 
-        // Update & draw falling items
         for (let i = fallingObjects.length - 1; i >= 0; i--) {
           const obj = fallingObjects[i];
           obj.y += obj.vy;
@@ -240,7 +249,6 @@
           const icon = obj.kind === 'star' ? '⭐' : (obj.kind === 'heart' ? '💖' : '⛈️');
           ctx.fillText(icon, obj.x, obj.y);
 
-          // Collision with Noor
           if (Math.abs(obj.x - playerX) < 30 && Math.abs(obj.y - py) < 28) {
             fallingObjects.splice(i, 1);
             if (obj.kind === 'star') {
@@ -267,7 +275,7 @@
             continue;
           }
 
-          if (obj.y > canvas.height + 24) {
+          if (obj.y > LH + 24) {
             fallingObjects.splice(i, 1);
           }
         }
@@ -282,12 +290,13 @@
   function initStarsGame() {
     const canvas = document.getElementById('game-stars-canvas');
     if (!canvas) return;
+    const LW = 320;
     updateStarsHUD();
 
     const movePlayerToClientX = (clientX) => {
       const rect = canvas.getBoundingClientRect();
-      const relX = ((clientX - rect.left) / rect.width) * canvas.width;
-      playerX = Math.max(26, Math.min(canvas.width - 26, relX));
+      const relX = ((clientX - rect.left) / rect.width) * LW;
+      playerX = Math.max(26, Math.min(LW - 26, relX));
     };
 
     canvas.addEventListener('touchstart', (e) => {
@@ -309,53 +318,138 @@
     startStarsLoop();
   }
 
-  /* ==================== Game 3: Independent Drawing & Coloring Game ==================== */
+  /* ==================== Game 3: Fixed & Upgraded Cute Coloring Game ==================== */
   let g3Template = 'butterfly';
   let g3Color = '#FF8FAB';
-  let g3Eraser = false;
+  let g3Tool = 'brush'; // 'brush' | 'fill' | 'eraser'
   let g3Strokes = [];
+  let g3Fills = [];
   let g3CurrentStroke = null;
 
   function drawGame3Outline(ctx, w, h) {
     ctx.save();
-    ctx.strokeStyle = '#3D3540';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#3D2E36';
+    ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
     if (g3Template === 'butterfly') {
-      const cx = w / 2, cy = h / 2;
+      const cx = w / 2, cy = h * 0.53;
+      // Top Left Wing (Symmetric Scalloped Bezier Curve)
       ctx.beginPath();
-      ctx.ellipse(cx - 42, cy - 22, 36, 26, -0.3, 0, Math.PI * 2);
-      ctx.ellipse(cx + 42, cy - 22, 36, 26, 0.3, 0, Math.PI * 2);
-      ctx.ellipse(cx - 34, cy + 26, 28, 20, 0.3, 0, Math.PI * 2);
-      ctx.ellipse(cx + 34, cy + 26, 28, 20, -0.3, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 8, 44, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (g3Template === 'star') {
-      const cx = w / 2, cy = h / 2, spikes = 5, outerR = 78, innerR = 36;
-      ctx.beginPath();
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI) / spikes - Math.PI / 2;
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      ctx.moveTo(cx - 7, cy - 10);
+      ctx.bezierCurveTo(cx - 48, cy - 68, cx - 106, cy - 42, cx - 94, cy + 4);
+      ctx.bezierCurveTo(cx - 88, cy + 22, cx - 42, cy + 16, cx - 7, cy + 4);
       ctx.closePath();
       ctx.stroke();
+
+      // Top Right Wing (Exact Mirror)
+      ctx.beginPath();
+      ctx.moveTo(cx + 7, cy - 10);
+      ctx.bezierCurveTo(cx + 48, cy - 68, cx + 106, cy - 42, cx + 94, cy + 4);
+      ctx.bezierCurveTo(cx + 88, cy + 22, cx + 42, cy + 16, cx + 7, cy + 4);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Bottom Left Wing
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy + 6);
+      ctx.bezierCurveTo(cx - 56, cy + 14, cx - 82, cy + 56, cx - 52, cy + 72);
+      ctx.bezierCurveTo(cx - 30, cy + 82, cx - 12, cy + 56, cx - 6, cy + 32);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Bottom Right Wing
+      ctx.beginPath();
+      ctx.moveTo(cx + 7, cy + 6);
+      ctx.bezierCurveTo(cx + 56, cy + 14, cx + 82, cy + 56, cx + 52, cy + 72);
+      ctx.bezierCurveTo(cx + 30, cy + 82, cx + 12, cy + 56, cx + 6, cy + 32);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Inner Wing Decorative Circles (Colorable!)
+      [[-52, -18, 12], [52, -18, 12], [-42, 42, 9], [42, 42, 9]].forEach(([dx, dy, r]) => {
+        ctx.beginPath();
+        ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Cute Butterfly Body & Head
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 12, 8, 34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy - 28, 11, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Cute Eyes & Smile on Butterfly
+      ctx.beginPath();
+      ctx.arc(cx - 3.5, cy - 29, 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 3.5, cy - 29, 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 25, 3, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // Curled Antennae
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy - 38);
+      ctx.quadraticCurveTo(cx - 22, cy - 64, cx - 30, cy - 54);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, cy - 38);
+      ctx.quadraticCurveTo(cx + 22, cy - 64, cx + 30, cy - 54);
+      ctx.stroke();
+    } else if (g3Template === 'star') {
+      // Cute Kawaii Star with Inner Star & Smile
+      const drawStarPath = (cx, cy, outerR, innerR) => {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      };
+      drawStarPath(w / 2, h / 2, 86, 40);
+      // Cute Kawaii Face in center
+      ctx.beginPath();
+      ctx.arc(w / 2 - 12, h / 2 - 4, 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w / 2 + 12, h / 2 - 4, 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2 + 6, 7, 0.2, Math.PI - 0.2);
+      ctx.stroke();
     }
-    // 'free' template leaves a clean white drawing board
     ctx.restore();
   }
 
   function redrawGame3Canvas() {
     const canvas = document.getElementById('game-draw-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const LW = 320, LH = 270;
+    const ctx = setupHiDPI(canvas, LW, LH);
+    if (!ctx) return;
+
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, LW, LH);
+
+    g3Fills.forEach((fl) => {
+      ctx.save();
+      ctx.fillStyle = fl.color;
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
 
     g3Strokes.forEach((st) => {
       if (st.points.length < 1) return;
@@ -374,23 +468,30 @@
       ctx.restore();
     });
 
-    drawGame3Outline(ctx, canvas.width, canvas.height);
+    drawGame3Outline(ctx, LW, LH);
   }
 
   function initGame3() {
     const canvas = document.getElementById('game-draw-canvas');
     if (!canvas) return;
+    const LW = 320, LH = 270;
 
     const getPt = (cx, cy) => {
       const r = canvas.getBoundingClientRect();
       return {
-        x: ((cx - r.left) / r.width) * canvas.width,
-        y: ((cy - r.top) / r.height) * canvas.height
+        x: ((cx - r.left) / r.width) * LW,
+        y: ((cy - r.top) / r.height) * LH
       };
     };
 
     const begin = (cx, cy) => {
-      g3CurrentStroke = { color: g3Color, eraser: g3Eraser, points: [getPt(cx, cy)] };
+      const pt = getPt(cx, cy);
+      if (g3Tool === 'fill') {
+        g3Fills.push({ x: pt.x, y: pt.y, color: g3Color });
+        redrawGame3Canvas();
+        return;
+      }
+      g3CurrentStroke = { color: g3Color, eraser: g3Tool === 'eraser', points: [pt] };
       g3Strokes.push(g3CurrentStroke);
       redrawGame3Canvas();
     };
@@ -418,6 +519,7 @@
       btn.addEventListener('click', () => {
         g3Template = btn.dataset.g3Tpl;
         g3Strokes = [];
+        g3Fills = [];
         document.querySelectorAll('[data-g3-tpl]').forEach((b) => b.classList.toggle('active', b === btn));
         redrawGame3Canvas();
       });
@@ -426,26 +528,47 @@
     document.querySelectorAll('[data-g3-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         g3Color = btn.dataset.g3Color;
-        g3Eraser = false;
+        if (g3Tool === 'eraser') g3Tool = 'brush';
         document.querySelectorAll('[data-g3-color]').forEach((b) => b.classList.toggle('active', b === btn));
         const erBtn = document.getElementById('btn-g3-eraser');
         if (erBtn) erBtn.classList.remove('active');
       });
     });
 
+    const fillBtn = document.getElementById('btn-g3-fill');
     const erBtn = document.getElementById('btn-g3-eraser');
+    if (fillBtn) {
+      fillBtn.addEventListener('click', () => {
+        g3Tool = g3Tool === 'fill' ? 'brush' : 'fill';
+        fillBtn.classList.toggle('active', g3Tool === 'fill');
+        if (erBtn) erBtn.classList.remove('active');
+      });
+    }
     if (erBtn) {
       erBtn.addEventListener('click', () => {
-        g3Eraser = !g3Eraser;
-        erBtn.classList.toggle('active', g3Eraser);
+        g3Tool = g3Tool === 'eraser' ? 'brush' : 'eraser';
+        erBtn.classList.toggle('active', g3Tool === 'eraser');
+        if (fillBtn) fillBtn.classList.remove('active');
       });
     }
 
     const undoBtn = document.getElementById('btn-g3-undo');
-    if (undoBtn) undoBtn.addEventListener('click', () => { g3Strokes.pop(); redrawGame3Canvas(); });
+    if (undoBtn) {
+      undoBtn.addEventListener('click', () => {
+        if (g3Strokes.length > 0) g3Strokes.pop();
+        else g3Fills.pop();
+        redrawGame3Canvas();
+      });
+    }
 
     const resetBtn = document.getElementById('btn-g3-reset');
-    if (resetBtn) resetBtn.addEventListener('click', () => { g3Strokes = []; redrawGame3Canvas(); });
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        g3Strokes = [];
+        g3Fills = [];
+        redrawGame3Canvas();
+      });
+    }
 
     const saveBtn = document.getElementById('btn-g3-save');
     if (saveBtn) {
@@ -463,7 +586,6 @@
     redrawGame3Canvas();
   }
 
-  /* ==================== Games Room Tabs Controller ==================== */
   function initGames() {
     const tabs = document.querySelectorAll('#games-selector-tabs .game-tab');
     const panels = {

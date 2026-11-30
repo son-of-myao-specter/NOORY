@@ -5,6 +5,11 @@
   const STUDIO_DB_VERSION = 1;
   const STUDIO_STORE = 'creations';
 
+  // High-DPI scale factor (renders at 960x810 for razor-sharp Arabic text & lines)
+  const DPR = 3;
+  const LOGICAL_W = 320;
+  const LOGICAL_H = 270;
+
   const STUDIO_COLORS = [
     '#FF8FAB', '#E05A80', '#B892FF', '#7CC6FE', '#6BCB9B',
     '#FFD166', '#FF9F68', '#F4ACB7', '#4A3540', '#FFFFFF'
@@ -16,11 +21,12 @@
   let activeActivity = 'coloring';
   let currentColor = '#FF8FAB';
   let brushSize = 8;
-  let isEraser = false;
+  let coloringTool = 'brush'; // 'brush' | 'fill' | 'eraser'
 
   // Activity 1: Coloring state
   let coloringTemplate = 'cat';
   let coloringStrokes = [];
+  let coloringFills = [];
   let activeStroke = null;
 
   // Activity 2: Wallpaper Designer state
@@ -40,13 +46,13 @@
   let selectedFlowerColor = '#FF8FAB';
   let selectedVase = 'glass';
   let bouquetFlowers = [
-    { type: 'rose', color: '#FF8FAB', x: 150, y: 120, size: 22 },
-    { type: 'tulip', color: '#B892FF', x: 118, y: 132, size: 20 },
-    { type: 'daisy', color: '#FFD166', x: 182, y: 132, size: 20 }
+    { type: 'rose', color: '#FF8FAB', x: 160, y: 112, size: 22 },
+    { type: 'tulip', color: '#B892FF', x: 122, y: 126, size: 20 },
+    { type: 'daisy', color: '#FFD166', x: 198, y: 126, size: 20 }
   ];
 
   // Activity 5: Design Corner state
-  let designMode = 'notebook'; // 'notebook' | 'sticker' | 'nametag' | 'palette' | 'roomboard'
+  let designMode = 'notebook';
   let designPrimaryColor = '#FF8FAB';
   let designSecondaryColor = '#E3F3FF';
   let designLabelText = 'نور • NOORY';
@@ -60,7 +66,6 @@
     { name: 'ليل النجوم', c1: '#232946', c2: '#4A4E7C', dark: true }
   ];
 
-  /* ==================== IndexedDB Storage for My Creations ==================== */
   function openStudioDB() {
     return new Promise((resolve, reject) => {
       if (studioDb) { resolve(studioDb); return; }
@@ -108,11 +113,10 @@
     }));
   }
 
-  /* ==================== Noor at Her Art Desk Scene ==================== */
   function renderNoorAtDesk() {
     const host = document.getElementById('studio-noor-desk-scene');
     if (!host) return;
-    const miniNoor = window.NoorCharacter ? window.NoorCharacter.renderMiniSVG('studio_noor') : '';
+    const miniNoor = window.NoorCharacter ? window.NoorCharacter.renderMiniSVG('studio_noor', 'happy') : '';
     host.innerHTML = `
       <div class="desk-scene-inner">
         <div class="desk-noor-figure">${miniNoor}</div>
@@ -127,14 +131,24 @@
     `;
   }
 
-  /* ==================== Shared Canvas Helpers ==================== */
+  function setupHiDPICanvas(canvas) {
+    if (!canvas) return null;
+    if (canvas.width !== LOGICAL_W * DPR) {
+      canvas.width = LOGICAL_W * DPR;
+      canvas.height = LOGICAL_H * DPR;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    return ctx;
+  }
+
   function getCanvasCoords(canvas, clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
     return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
+      x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+      y: ((clientY - rect.top) / rect.height) * LOGICAL_H
     };
   }
 
@@ -147,84 +161,125 @@
     document.body.removeChild(a);
   }
 
-  /* ==================== Activity 1: Coloring Canvas ==================== */
+  /* ==================== Activity 1: Smooth Storybook Coloring Templates ==================== */
   function drawColoringOutline(ctx, w, h, tpl) {
     ctx.save();
-    ctx.strokeStyle = '#4A3540';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#3D2E36';
+    ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
     if (tpl === 'cat') {
-      // Cute Basboosa Cat Outline
+      // Cute Basboosa Kitten Outline (each shape cleanly separated with beginPath)
+      // Body
       ctx.beginPath();
-      ctx.ellipse(w / 2, h * 0.64, 52, 42, 0, 0, Math.PI * 2);
+      ctx.ellipse(w / 2, h * 0.66, 46, 38, 0, 0, Math.PI * 2);
       ctx.stroke();
+      // Fluffy Tail
       ctx.beginPath();
-      ctx.arc(w / 2, h * 0.36, 44, 0, Math.PI * 2);
+      ctx.moveTo(w / 2 + 44, h * 0.68);
+      ctx.bezierCurveTo(w / 2 + 88, h * 0.56, w / 2 + 85, h * 0.34, w / 2 + 66, h * 0.36);
+      ctx.bezierCurveTo(w / 2 + 54, h * 0.38, w / 2 + 62, h * 0.54, w / 2 + 42, h * 0.58);
       ctx.stroke();
-      // Ears
+      // Head
       ctx.beginPath();
-      ctx.moveTo(w / 2 - 34, h * 0.25); ctx.lineTo(w / 2 - 24, h * 0.11); ctx.lineTo(w / 2 - 8, h * 0.21);
-      ctx.moveTo(w / 2 + 34, h * 0.25); ctx.lineTo(w / 2 + 24, h * 0.11); ctx.lineTo(w / 2 + 8, h * 0.21);
+      ctx.arc(w / 2, h * 0.36, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      // Left Ear
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 34, h * 0.24);
+      ctx.lineTo(w / 2 - 24, h * 0.09);
+      ctx.lineTo(w / 2 - 8, h * 0.20);
+      ctx.closePath();
+      ctx.stroke();
+      // Right Ear
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + 34, h * 0.24);
+      ctx.lineTo(w / 2 + 24, h * 0.09);
+      ctx.lineTo(w / 2 + 8, h * 0.20);
+      ctx.closePath();
       ctx.stroke();
       // Eyes & Bell
       ctx.beginPath();
-      ctx.arc(w / 2 - 15, h * 0.35, 5, 0, Math.PI * 2);
-      ctx.arc(w / 2 + 15, h * 0.35, 5, 0, Math.PI * 2);
-      ctx.arc(w / 2, h * 0.51, 9, 0, Math.PI * 2);
+      ctx.arc(w / 2 - 15, h * 0.35, 4.5, 0, Math.PI * 2);
       ctx.stroke();
-      // Tail
       ctx.beginPath();
-      ctx.moveTo(w / 2 + 48, h * 0.68);
-      ctx.quadraticCurveTo(w / 2 + 95, h * 0.48, w / 2 + 78, h * 0.34);
+      ctx.arc(w / 2 + 15, h * 0.35, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w / 2, h * 0.52, 8.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // Smile & Whiskers
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 8, h * 0.43);
+      ctx.quadraticCurveTo(w / 2, h * 0.48, w / 2 + 8, h * 0.43);
       ctx.stroke();
     } else if (tpl === 'crown') {
-      // Princess Crown & Hearts
+      // Royal Queen Crown with Jewels
       ctx.beginPath();
-      ctx.moveTo(w * 0.24, h * 0.65);
-      ctx.lineTo(w * 0.20, h * 0.32);
+      ctx.moveTo(w * 0.24, h * 0.68);
+      ctx.lineTo(w * 0.19, h * 0.32);
       ctx.lineTo(w * 0.36, h * 0.48);
-      ctx.lineTo(w * 0.50, h * 0.26);
+      ctx.lineTo(w * 0.50, h * 0.24);
       ctx.lineTo(w * 0.64, h * 0.48);
-      ctx.lineTo(w * 0.80, h * 0.32);
-      ctx.lineTo(w * 0.76, h * 0.65);
+      ctx.lineTo(w * 0.81, h * 0.32);
+      ctx.lineTo(w * 0.76, h * 0.68);
       ctx.closePath();
       ctx.stroke();
-      [0.20, 0.50, 0.80].forEach((rx, idx) => {
+      // Crown Base Band
+      ctx.beginPath();
+      ctx.rect(w * 0.24, h * 0.68, w * 0.52, h * 0.08);
+      ctx.stroke();
+      // Top Pearls & Center Heart Jewel
+      [[0.19, 0.27], [0.50, 0.19], [0.81, 0.27]].forEach(([rx, ry]) => {
         ctx.beginPath();
-        ctx.arc(w * rx, idx === 1 ? h * 0.22 : h * 0.28, 9, 0, Math.PI * 2);
+        ctx.arc(w * rx, h * ry, 7, 0, Math.PI * 2);
         ctx.stroke();
       });
+      ctx.beginPath();
+      ctx.arc(w * 0.50, h * 0.54, 11, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (tpl === 'flower') {
-      // Big Cute Daisy Flower
-      const cx = w / 2, cy = h * 0.44;
+      const cx = w / 2, cy = h * 0.42;
+      // Stem & Leaves
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 56);
+      ctx.lineTo(cx, h * 0.88);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx - 24, h * 0.74, 20, 10, -0.4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx + 24, h * 0.70, 20, 10, 0.4, 0, Math.PI * 2);
+      ctx.stroke();
+      // 8 Separate Petals
       for (let i = 0; i < 8; i++) {
         const ang = (i * Math.PI) / 4;
         ctx.beginPath();
-        ctx.ellipse(cx + Math.cos(ang) * 44, cy + Math.sin(ang) * 44, 22, 14, ang, 0, Math.PI * 2);
+        ctx.ellipse(cx + Math.cos(ang) * 40, cy + Math.sin(ang) * 40, 20, 13, ang, 0, Math.PI * 2);
         ctx.stroke();
       }
+      // Center Circle
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + 66); ctx.lineTo(cx, h * 0.86);
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      // Cute Cupcake
+      // Cute Kawaii Cupcake
       ctx.beginPath();
       ctx.moveTo(w * 0.30, h * 0.54);
-      ctx.lineTo(w * 0.36, h * 0.80);
-      ctx.lineTo(w * 0.64, h * 0.80);
+      ctx.lineTo(w * 0.36, h * 0.82);
+      ctx.lineTo(w * 0.64, h * 0.82);
       ctx.lineTo(w * 0.70, h * 0.54);
       ctx.closePath();
       ctx.stroke();
+      // Frosting Dome
       ctx.beginPath();
-      ctx.arc(w * 0.50, h * 0.52, 62, Math.PI, 0);
+      ctx.arc(w * 0.50, h * 0.54, 64, Math.PI, 0);
+      ctx.closePath();
       ctx.stroke();
+      // Cherry on Top
       ctx.beginPath();
-      ctx.arc(w * 0.50, h * 0.26, 14, 0, Math.PI * 2);
+      ctx.arc(w * 0.50, h * 0.25, 13, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -232,12 +287,23 @@
 
   function redrawColoringCanvas() {
     const canvas = document.getElementById('studio-main-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const ctx = setupHiDPICanvas(canvas);
+    if (!ctx) return;
 
-    // Draw user strokes first so black outlines stay crisp on top
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Paint dabs / fills
+    coloringFills.forEach((fl) => {
+      ctx.save();
+      ctx.fillStyle = fl.color;
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y, fl.radius || 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Freehand brush strokes
     coloringStrokes.forEach((st) => {
       if (st.points.length < 1) return;
       ctx.save();
@@ -257,97 +323,98 @@
       ctx.restore();
     });
 
-    drawColoringOutline(ctx, canvas.width, canvas.height, coloringTemplate);
+    drawColoringOutline(ctx, LOGICAL_W, LOGICAL_H, coloringTemplate);
   }
 
-  /* ==================== Activity 2: Wallpaper Designer ==================== */
+  /* ==================== Activity 2: HiDPI Wallpaper Designer ==================== */
   function redrawWallpaperCanvas() {
     const canvas = document.getElementById('studio-main-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDPICanvas(canvas);
+    if (!ctx) return;
+
     const bg = BG_PRESETS[wpBgIndex % BG_PRESETS.length];
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
     grad.addColorStop(0, bg.c1);
     grad.addColorStop(1, bg.c2);
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // Subtle decorative frame
-    ctx.strokeStyle = bg.dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,143,171,0.4)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+    ctx.strokeStyle = bg.dark ? 'rgba(255,255,255,0.32)' : 'rgba(255,143,171,0.45)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(14, 14, LOGICAL_W - 28, LOGICAL_H - 28);
 
-    // Placed stickers/flowers/hearts/stars
     wpItems.forEach((it) => {
-      ctx.font = `${it.size || 34}px sans-serif`;
+      ctx.font = `${it.size || 32}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(it.emoji, it.x, it.y);
     });
 
-    // Center text
     if (wpText) {
       ctx.fillStyle = bg.dark ? '#FFF3B0' : '#D95D82';
-      ctx.font = 'bold 26px sans-serif';
+      ctx.font = 'bold 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(wpText, canvas.width / 2, canvas.height * 0.5);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(wpText, LOGICAL_W / 2, LOGICAL_H * 0.5);
     }
   }
 
-  /* ==================== Activity 3: Card Maker ==================== */
+  /* ==================== Activity 3: HiDPI Card Maker ==================== */
   function redrawCardCanvas() {
     const canvas = document.getElementById('studio-main-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDPICanvas(canvas);
+    if (!ctx) return;
+
     const bg = BG_PRESETS[cardBgIndex % BG_PRESETS.length];
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    const grad = ctx.createLinearGradient(0, 0, LOGICAL_W, LOGICAL_H);
     grad.addColorStop(0, bg.c1);
     grad.addColorStop(1, bg.c2);
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // Inner Card Paper
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.fillRect(24, 24, canvas.width - 48, canvas.height - 48);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(22, 22, LOGICAL_W - 44, LOGICAL_H - 44);
     ctx.strokeStyle = '#FF9EBB';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(28, 28, LOGICAL_W - 56, LOGICAL_H - 56);
 
     cardStickers.forEach((st) => {
-      ctx.font = '32px sans-serif';
+      ctx.font = '30px sans-serif';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText(st.emoji, st.x, st.y);
     });
 
     ctx.fillStyle = '#D95D82';
-    ctx.font = 'bold 21px sans-serif';
+    ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(cardTitle || 'تهنئة خاصة لنور 👑', canvas.width / 2, canvas.height * 0.44);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(cardTitle || 'تهنئة خاصة لنور 👑', LOGICAL_W / 2, LOGICAL_H * 0.43);
 
     ctx.fillStyle = '#5C4450';
-    ctx.font = '600 15px sans-serif';
-    ctx.fillText(cardSub || '', canvas.width / 2, canvas.height * 0.57);
+    ctx.font = '600 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText(cardSub || '', LOGICAL_W / 2, LOGICAL_H * 0.57);
   }
 
-  /* ==================== Activity 4: Flower Arranging ==================== */
+  /* ==================== Activity 4: HiDPI Flower Arranging ==================== */
   function redrawFlowersCanvas() {
     const canvas = document.getElementById('studio-main-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    const ctx = setupHiDPICanvas(canvas);
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
     grad.addColorStop(0, '#FFFDF9');
     grad.addColorStop(1, '#FFF0F5');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    const cx = canvas.width / 2;
-    const vaseTopY = canvas.height * 0.62;
+    const cx = LOGICAL_W / 2;
+    const vaseTopY = LOGICAL_H * 0.62;
 
-    // Draw green stems from each flower into the vase
     bouquetFlowers.forEach((fl) => {
       ctx.save();
       ctx.strokeStyle = '#5EB57D';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
       ctx.moveTo(fl.x, fl.y + 8);
       ctx.quadraticCurveTo((fl.x + cx) / 2, vaseTopY - 10, cx, vaseTopY + 25);
@@ -355,7 +422,6 @@
       ctx.restore();
     });
 
-    // Draw Vase
     ctx.save();
     if (selectedVase === 'basket') {
       ctx.fillStyle = '#D4A373';
@@ -373,10 +439,9 @@
       ctx.fill();
       ctx.fillRect(cx - 24, vaseTopY - 6, 48, 22);
     } else {
-      // Glass Vase
       ctx.fillStyle = 'rgba(135, 206, 250, 0.42)';
       ctx.strokeStyle = '#7CC6FE';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(cx - 32, vaseTopY);
       ctx.lineTo(cx + 32, vaseTopY);
@@ -386,12 +451,10 @@
       ctx.fill();
       ctx.stroke();
     }
-    // Ribbon on Vase
     ctx.fillStyle = '#FF8FAB';
     ctx.fillRect(cx - 34, vaseTopY + 12, 68, 8);
     ctx.restore();
 
-    // Draw Flowers on top
     bouquetFlowers.forEach((fl) => {
       ctx.save();
       ctx.translate(fl.x, fl.y);
@@ -420,13 +483,12 @@
         ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Rose
         ctx.fillStyle = fl.color;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.48, 0.4, Math.PI * 1.7);
         ctx.stroke();
@@ -435,20 +497,21 @@
     });
   }
 
-  /* ==================== Activity 5: Design Corner ==================== */
+  /* ==================== Activity 5: HiDPI Design Corner ==================== */
   function redrawDesignCornerCanvas() {
     const canvas = document.getElementById('studio-main-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width, h = canvas.height;
+    const ctx = setupHiDPICanvas(canvas);
+    if (!ctx) return;
+
+    const w = LOGICAL_W, h = LOGICAL_H;
     ctx.fillStyle = '#FFFDF9';
     ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
     if (designMode === 'notebook') {
-      // Notebook Cover Designer
       ctx.fillStyle = designPrimaryColor;
       ctx.fillRect(65, 22, w - 130, h - 44);
-      // Spiral rings
       ctx.fillStyle = '#FFFFFF';
       for (let y = 40; y < h - 35; y += 26) {
         ctx.beginPath();
@@ -458,13 +521,11 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(96, 65, w - 178, h - 130);
       ctx.font = '42px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(designDecoEmoji, w / 2 + 8, h * 0.43);
+      ctx.fillText(designDecoEmoji, w / 2 + 8, h * 0.42);
       ctx.fillStyle = '#4A3540';
-      ctx.font = 'bold 18px sans-serif';
+      ctx.font = 'bold 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
       ctx.fillText(designLabelText, w / 2 + 8, h * 0.62);
     } else if (designMode === 'sticker') {
-      // Die-cut Sticker Designer
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, 108, 0, Math.PI * 2);
       ctx.fillStyle = designSecondaryColor;
@@ -472,27 +533,23 @@
       ctx.lineWidth = 10;
       ctx.strokeStyle = designPrimaryColor;
       ctx.stroke();
-      ctx.font = '68px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(designDecoEmoji, w / 2, h * 0.46);
+      ctx.font = '64px sans-serif';
+      ctx.fillText(designDecoEmoji, w / 2, h * 0.43);
       ctx.fillStyle = '#4A3540';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText(designLabelText, w / 2, h * 0.68);
+      ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
+      ctx.fillText(designLabelText, w / 2, h * 0.67);
     } else if (designMode === 'nametag') {
-      // Name Card Designer
       ctx.fillStyle = designSecondaryColor;
       ctx.fillRect(28, 60, w - 56, h - 120);
       ctx.strokeStyle = designPrimaryColor;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4.5;
       ctx.strokeRect(36, 68, w - 72, h - 136);
-      ctx.font = '36px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(designDecoEmoji + ' 👑 ' + designDecoEmoji, w / 2, h * 0.42);
+      ctx.font = '34px sans-serif';
+      ctx.fillText(designDecoEmoji + ' 👑 ' + designDecoEmoji, w / 2, h * 0.40);
       ctx.fillStyle = '#4A3540';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(designLabelText, w / 2, h * 0.60);
+      ctx.font = 'bold 23px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
+      ctx.fillText(designLabelText, w / 2, h * 0.59);
     } else if (designMode === 'palette') {
-      // Aesthetic Color Palette Board
       const swatches = [designPrimaryColor, designSecondaryColor, '#FFE5EC', '#F1E8FF', '#FFF5D6'];
       const swW = (w - 60) / swatches.length;
       swatches.forEach((col, i) => {
@@ -500,16 +557,13 @@
         ctx.fillRect(30 + i * swW, 38, swW - 6, h - 105);
       });
       ctx.fillStyle = '#4A3540';
-      ctx.font = 'bold 17px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('لوحة ألوان ' + designLabelText + ' ' + designDecoEmoji, w / 2, h - 32);
+      ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
+      ctx.fillText('لوحة ألوان ' + designLabelText + ' ' + designDecoEmoji, w / 2, h - 30);
     } else {
-      // Room Moodboard / Cozy Room Layout
       ctx.fillStyle = designSecondaryColor;
       ctx.fillRect(20, 20, w - 40, h * 0.62);
       ctx.fillStyle = '#F5E6D3';
       ctx.fillRect(20, h * 0.62, w - 40, h * 0.30);
-      // Cute Window & Bed & Rug
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(46, 42, 74, 68);
       ctx.fillStyle = designPrimaryColor;
@@ -521,10 +575,9 @@
       ctx.fillStyle = designPrimaryColor;
       ctx.fill();
       ctx.font = '28px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(designDecoEmoji, 83, 84);
+      ctx.fillText(designDecoEmoji, 83, 76);
       ctx.fillStyle = '#4A3540';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
       ctx.fillText('غرفة أحلام ' + designLabelText, w / 2, h - 18);
     }
   }
@@ -537,7 +590,6 @@
     else if (activeActivity === 'design') redrawDesignCornerCanvas();
   }
 
-  /* ==================== Activity Sub-Controls Builder ==================== */
   function renderActivityControls() {
     const box = document.getElementById('studio-subcontrols');
     if (!box) return;
@@ -545,7 +597,7 @@
     const paletteHTML = `
       <div class="studio-palette-row">
         ${STUDIO_COLORS.map((c) => `
-          <button type="button" class="studio-swatch ${currentColor === c && !isEraser ? 'active' : ''}" data-scolor="${c}" style="background:${c};"></button>
+          <button type="button" class="studio-swatch ${currentColor === c && coloringTool !== 'eraser' ? 'active' : ''}" data-scolor="${c}" style="background:${c};"></button>
         `).join('')}
       </div>
     `;
@@ -560,7 +612,9 @@
         </div>
         ${paletteHTML}
         <div class="subcontrol-row">
-          <button type="button" id="btn-st-eraser" class="mini-chip-btn ${isEraser ? 'active' : ''}">🧽 ممحاة</button>
+          <button type="button" id="btn-st-brush" class="mini-chip-btn ${coloringTool === 'brush' ? 'active' : ''}">🖌️ فرشاة</button>
+          <button type="button" id="btn-st-fill" class="mini-chip-btn ${coloringTool === 'fill' ? 'active' : ''}">🪣 تعبئة باللمس</button>
+          <button type="button" id="btn-st-eraser" class="mini-chip-btn ${coloringTool === 'eraser' ? 'active' : ''}">🧽 ممحاة</button>
           <button type="button" id="btn-st-undo" class="mini-chip-btn">↩️ تراجع</button>
           <button type="button" id="btn-st-clear" class="mini-chip-btn">🗑️ مسح</button>
         </div>
@@ -635,7 +689,7 @@
         currentColor = btn.dataset.scolor;
         selectedFlowerColor = currentColor;
         designPrimaryColor = currentColor;
-        isEraser = false;
+        if (coloringTool === 'eraser') coloringTool = 'brush';
         renderActivityControls();
         redrawActiveStudioCanvas();
       });
@@ -645,23 +699,24 @@
       btn.addEventListener('click', () => {
         coloringTemplate = btn.dataset.ctpl;
         coloringStrokes = [];
+        coloringFills = [];
         renderActivityControls();
         redrawColoringCanvas();
       });
     });
 
+    const brushBtn = document.getElementById('btn-st-brush');
+    if (brushBtn) brushBtn.addEventListener('click', () => { coloringTool = 'brush'; renderActivityControls(); });
+    const fillBtn = document.getElementById('btn-st-fill');
+    if (fillBtn) fillBtn.addEventListener('click', () => { coloringTool = 'fill'; renderActivityControls(); });
     const eraserBtn = document.getElementById('btn-st-eraser');
-    if (eraserBtn) {
-      eraserBtn.addEventListener('click', () => {
-        isEraser = !isEraser;
-        renderActivityControls();
-      });
-    }
+    if (eraserBtn) eraserBtn.addEventListener('click', () => { coloringTool = 'eraser'; renderActivityControls(); });
 
     const undoBtn = document.getElementById('btn-st-undo');
     if (undoBtn) {
       undoBtn.addEventListener('click', () => {
-        coloringStrokes.pop();
+        if (coloringStrokes.length > 0) coloringStrokes.pop();
+        else coloringFills.pop();
         redrawColoringCanvas();
       });
     }
@@ -670,11 +725,11 @@
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         coloringStrokes = [];
+        coloringFills = [];
         redrawColoringCanvas();
       });
     }
 
-    // Wallpaper events
     const wpNextBg = document.getElementById('btn-wp-nextbg');
     if (wpNextBg) wpNextBg.addEventListener('click', () => { wpBgIndex++; redrawWallpaperCanvas(); });
     const wpClear = document.getElementById('btn-wp-clear');
@@ -683,17 +738,11 @@
     if (wpInput) wpInput.addEventListener('input', () => { wpText = wpInput.value; redrawWallpaperCanvas(); });
     document.querySelectorAll('[data-wp-emoji]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        wpItems.push({
-          emoji: btn.dataset.wpEmoji,
-          x: 60 + Math.random() * 200,
-          y: 45 + Math.random() * 190,
-          size: 32
-        });
+        wpItems.push({ emoji: btn.dataset.wpEmoji, x: 60 + Math.random() * 200, y: 45 + Math.random() * 190, size: 32 });
         redrawWallpaperCanvas();
       });
     });
 
-    // Card Maker events
     const cardNextBg = document.getElementById('btn-card-nextbg');
     if (cardNextBg) cardNextBg.addEventListener('click', () => { cardBgIndex++; redrawCardCanvas(); });
     const cardClear = document.getElementById('btn-card-clear');
@@ -704,61 +753,30 @@
     if (cardSubIn) cardSubIn.addEventListener('input', () => { cardSub = cardSubIn.value; redrawCardCanvas(); });
     document.querySelectorAll('[data-card-emoji]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        cardStickers.push({
-          emoji: btn.dataset.cardEmoji,
-          x: 55 + Math.random() * 210,
-          y: 50 + Math.random() * 180
-        });
+        cardStickers.push({ emoji: btn.dataset.cardEmoji, x: 55 + Math.random() * 210, y: 50 + Math.random() * 180 });
         redrawCardCanvas();
       });
     });
 
-    // Flowers events
     document.querySelectorAll('[data-ftype]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedFlowerType = btn.dataset.ftype;
-        renderActivityControls();
-      });
+      btn.addEventListener('click', () => { selectedFlowerType = btn.dataset.ftype; renderActivityControls(); });
     });
     document.querySelectorAll('[data-fvase]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedVase = btn.dataset.fvase;
-        renderActivityControls();
-        redrawFlowersCanvas();
-      });
+      btn.addEventListener('click', () => { selectedVase = btn.dataset.fvase; renderActivityControls(); redrawFlowersCanvas(); });
     });
     const flowerReset = document.getElementById('btn-flower-reset');
-    if (flowerReset) {
-      flowerReset.addEventListener('click', () => {
-        bouquetFlowers = [];
-        redrawFlowersCanvas();
-      });
-    }
+    if (flowerReset) flowerReset.addEventListener('click', () => { bouquetFlowers = []; redrawFlowersCanvas(); });
 
-    // Design Corner events
     document.querySelectorAll('[data-dmode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        designMode = btn.dataset.dmode;
-        renderActivityControls();
-        redrawDesignCornerCanvas();
-      });
+      btn.addEventListener('click', () => { designMode = btn.dataset.dmode; renderActivityControls(); redrawDesignCornerCanvas(); });
     });
     const designLabelIn = document.getElementById('input-design-label');
-    if (designLabelIn) {
-      designLabelIn.addEventListener('input', () => {
-        designLabelText = designLabelIn.value;
-        redrawDesignCornerCanvas();
-      });
-    }
+    if (designLabelIn) designLabelIn.addEventListener('input', () => { designLabelText = designLabelIn.value; redrawDesignCornerCanvas(); });
     document.querySelectorAll('[data-demoji]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        designDecoEmoji = btn.dataset.demoji;
-        redrawDesignCornerCanvas();
-      });
+      btn.addEventListener('click', () => { designDecoEmoji = btn.dataset.demoji; redrawDesignCornerCanvas(); });
     });
   }
 
-  /* ==================== Canvas Touch/Pointer Interaction ==================== */
   function bindStudioCanvasEvents() {
     const canvas = document.getElementById('studio-main-canvas');
     if (!canvas) return;
@@ -766,23 +784,22 @@
     const startDraw = (clientX, clientY) => {
       const pt = getCanvasCoords(canvas, clientX, clientY);
       if (activeActivity === 'coloring') {
+        if (coloringTool === 'fill') {
+          coloringFills.push({ x: pt.x, y: pt.y, color: currentColor, radius: 26 });
+          redrawColoringCanvas();
+          return;
+        }
         activeStroke = {
           color: currentColor,
-          size: isEraser ? 18 : brushSize,
-          eraser: isEraser,
+          size: coloringTool === 'eraser' ? 18 : brushSize,
+          eraser: coloringTool === 'eraser',
           points: [pt]
         };
         coloringStrokes.push(activeStroke);
         redrawColoringCanvas();
       } else if (activeActivity === 'flowers') {
-        if (pt.y < canvas.height * 0.64) {
-          bouquetFlowers.push({
-            type: selectedFlowerType,
-            color: selectedFlowerColor,
-            x: pt.x,
-            y: pt.y,
-            size: 20
-          });
+        if (pt.y < LOGICAL_H * 0.64) {
+          bouquetFlowers.push({ type: selectedFlowerType, color: selectedFlowerColor, x: pt.x, y: pt.y, size: 20 });
           redrawFlowersCanvas();
         }
       } else if (activeActivity === 'wallpaper' && wpItems.length > 0) {
@@ -830,7 +847,6 @@
     canvas.addEventListener('mouseup', endDraw);
   }
 
-  /* ==================== My Creations Gallery Rendering ==================== */
   async function refreshMyCreationsGallery() {
     const grid = document.getElementById('studio-creations-grid');
     const badge = document.getElementById('creations-count-badge');
