@@ -371,7 +371,9 @@
         <!-- Small Proportional Basboosa & Noor Walking Together -->
         ${renderBasboosaSVG()}
         <g id="village-noor-avatar" class="village-actor-mover" transform="translate(${noorPos.x}, ${noorPos.y})">
-          <g id="village-noor-bob" transform="translate(-23, -62) scale(0.145)">${miniNoorSVG}</g>
+          <g transform="translate(-23, -62) scale(0.145)">
+            <g id="village-noor-bob">${miniNoorSVG}</g>
+          </g>
         </g>
       </svg>
     `;

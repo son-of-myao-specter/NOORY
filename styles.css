@@ -373,9 +373,21 @@ html, body {
   cursor: pointer;
 }
 
-.village-actor-mover.walking #village-noor-bob,
+.village-actor-mover.walking #village-noor-bob {
+  animation: noorWalkBob 0.22s ease-in-out infinite alternate;
+}
+
 .village-actor-mover.walking #village-basboosa-bob {
   animation: cuteWalkBob 0.22s ease-in-out infinite alternate;
+}
+
+#village-basboosa.meow-jump #village-basboosa-bob {
+  animation: catJump 0.48s ease;
+}
+
+@keyframes noorWalkBob {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-28px); }
 }
 
 @keyframes cuteWalkBob {
