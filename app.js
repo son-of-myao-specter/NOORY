@@ -20,7 +20,6 @@
     if (!audioCtx) return;
 
     const now = audioCtx.currentTime;
-    // Soft bell jingle
     const bellOsc = audioCtx.createOscillator();
     const bellGain = audioCtx.createGain();
     bellOsc.type = 'sine';
@@ -31,7 +30,6 @@
     bellOsc.start(now);
     bellOsc.stop(now + 0.26);
 
-    // Gentle synthesized kitten meow
     const meowOsc = audioCtx.createOscillator();
     const meowGain = audioCtx.createGain();
     meowOsc.type = 'triangle';
@@ -93,9 +91,7 @@
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
-          // Service worker registration silently skipped if opened via file://
-        });
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   }
@@ -103,8 +99,9 @@
   function initApp() {
     if (window.NoorCharacter) window.NoorCharacter.init();
     if (window.NooryVillage) window.NooryVillage.init();
+    if (window.NoorMuseum) window.NoorMuseum.init();
+    if (window.NoorySurprises) window.NoorySurprises.init();
 
-    // Splash Enter World Button
     const enterBtn = document.getElementById('btn-enter-world');
     if (enterBtn) {
       enterBtn.addEventListener('click', () => {
@@ -113,14 +110,12 @@
       });
     }
 
-    // Back to Map Buttons
     document.querySelectorAll('[data-back-village]').forEach((btn) => {
       btn.addEventListener('click', () => {
         switchScreen('screen-village');
       });
     });
 
-    // Sound Toggle (Muted by default)
     const soundBtn = document.getElementById('btn-toggle-sound');
     if (soundBtn) {
       soundBtn.addEventListener('click', () => {
@@ -135,7 +130,6 @@
       });
     }
 
-    // iOS Install Guide Modal
     const iosModal = document.getElementById('modal-ios-guide');
     const openIosBtn = document.getElementById('btn-ios-help');
     const closeIosBtn = document.getElementById('btn-close-ios-modal');

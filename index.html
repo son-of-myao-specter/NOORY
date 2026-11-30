@@ -82,9 +82,7 @@
         <span>اضغطي على أي بيت لتتمشى نور إليه، أو داعبي بسبوسة 🐾</span>
       </div>
 
-      <main id="village-canvas-wrap" class="village-stage">
-        <!-- Isometric SVG Village injected by village.js -->
-      </main>
+      <main id="village-canvas-wrap" class="village-stage"></main>
 
       <div id="basboosa-toast" class="basboosa-toast" role="status" aria-live="polite"></div>
 
@@ -130,13 +128,11 @@
       </header>
 
       <div class="closet-layout">
-        <!-- Character Showcase Card -->
         <div class="closet-stage-card">
           <div class="stage-speech-bubble" id="closet-speech">يا نور.. جهّزي إطلالتك المفضلة ♡</div>
           <div id="closet-character-stage" class="closet-avatar-box"></div>
           <div id="closet-sparkle-layer" class="sparkle-burst" aria-hidden="true"></div>
 
-          <!-- Color Palette & Quick Actions -->
           <div class="stage-controls">
             <div class="color-palette-group" id="closet-color-bar" aria-label="اختر اللون">
               <button type="button" class="color-dot active" data-color="pink" style="--dot:#FF8FAB" aria-label="وردي"></button>
@@ -159,7 +155,6 @@
           </div>
         </div>
 
-        <!-- Wardrobe Categories & Items -->
         <div class="wardrobe-panel">
           <div class="category-tabs" id="closet-category-tabs" role="tablist">
             <button type="button" class="cat-tab active" data-category="sleepwear">🧸 بيجامات</button>
@@ -171,14 +166,12 @@
             <button type="button" class="cat-tab" data-category="mylooks">⭐ إطلالاتي</button>
           </div>
 
-          <div id="closet-items-grid" class="wardrobe-grid" role="tabpanel">
-            <!-- Populated dynamically by character.js -->
-          </div>
+          <div id="closet-items-grid" class="wardrobe-grid" role="tabpanel"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 4. بيت الذكريات (Batch 2 Shell) ==================== -->
+    <!-- ==================== 4. بيت الذكريات (Noor's Museum - IndexedDB) ==================== -->
     <section id="screen-museum" class="screen room-screen theme-purple" aria-label="بيت الذكريات">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -189,20 +182,36 @@
           <h2>بيت الذكريات</h2>
           <span dir="ltr">Noor's Museum</span>
         </div>
-        <span class="phase-pill">الدفعة 2</span>
+        <button type="button" id="btn-add-memory" class="btn-purple-pill">
+          <span>+ أضيفي ذكرى</span>
+        </button>
       </header>
-      <div class="room-placeholder-body">
-        <div class="room-preview-card">
-          <div class="preview-icon">📸💜</div>
-          <h3>متحف نور الخاص</h3>
-          <p>سيتم تفعيل هذا البيت بالكامل في <strong>الدفعة الثانية</strong> بنظام تخزين محلي خاص داخل هاتفك (IndexedDB) يشمل:</p>
-          <ul class="preview-list">
-            <li>🧸 صندوق الطفولة ولحظاتي المفضلة</li>
-            <li>🌸 أشياء أحبها وتفاصيل تشبهني</li>
-            <li>➕ زر <strong>+ أضيفي ذكرى</strong> مع خصوصية 100% على جهازك</li>
-          </ul>
-          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+
+      <div class="museum-layout">
+        <div class="privacy-note-card">
+          <div class="privacy-header">
+            <span>🔒 مساحة خاصة 100% على جهازك</span>
+            <span id="museum-total-count" class="purple-count-pill">0 ذكرى</span>
+          </div>
+          <p class="privacy-desc">
+            جميع صورك وذكرياتك تُحفظ محليًا داخل متصفح هاتفك فقط ولا تُرفع لأي خادم. لحمايتها عند تغيير الهاتف أو مسح بيانات المتصفح، استخدمي النسخ الاحتياطي أدناه.
+          </p>
+          <div class="backup-actions-row">
+            <button type="button" id="btn-export-memories" class="btn-backup-soft">💾 حفظ نسخة احتياطية</button>
+            <label for="input-import-memories" class="btn-backup-soft">📥 استعادة نسخة</label>
+            <input type="file" id="input-import-memories" accept=".json,application/json" hidden>
+          </div>
         </div>
+
+        <div class="album-tabs" id="museum-album-tabs" role="tablist">
+          <button type="button" class="album-tab active" data-album="all">✨ الكل</button>
+          <button type="button" class="album-tab" data-album="childhood">🧸 صندوق الطفولة</button>
+          <button type="button" class="album-tab" data-album="moments">📸 لحظاتي</button>
+          <button type="button" class="album-tab" data-album="favorites">🌸 أشياء أحبها</button>
+          <button type="button" class="album-tab" data-album="likeme">🎀 تفاصيل تشبهني</button>
+        </div>
+
+        <div id="museum-memories-grid" class="memories-grid" role="tabpanel"></div>
       </div>
     </section>
 
@@ -234,7 +243,7 @@
       </div>
     </section>
 
-    <!-- ==================== 6. بيت المفاجآت (Batch 2 Shell) ==================== -->
+    <!-- ==================== 6. بيت المفاجآت (Surprise Box) ==================== -->
     <section id="screen-surprises" class="screen room-screen theme-blue" aria-label="بيت المفاجآت">
       <header class="room-topbar">
         <button type="button" class="btn-back-map" data-back-village>
@@ -245,19 +254,72 @@
           <h2>بيت المفاجآت</h2>
           <span dir="ltr">Surprise Box</span>
         </div>
-        <span class="phase-pill">الدفعة 2</span>
+        <button type="button" id="btn-toggle-fav-surprises" class="badge-blue-btn">
+          <span>⭐ المفضلة</span>
+          <span id="fav-surprises-count" class="blue-count-chip">0</span>
+        </button>
       </header>
-      <div class="room-placeholder-body">
-        <div class="room-preview-card">
-          <div class="preview-icon">🎁💙</div>
-          <h3>صندوق الهدايا والمفاجآت</h3>
-          <p>سيتم تفعيله في <strong>الدفعة الثانية</strong> وربطه بملف <code>surprises.js</code> المستقل لتصلك رسائل وأفلام وترشيحات جديدة باستمرار:</p>
-          <ul class="preview-list">
-            <li>🎀 صناديق هدايا تفاعلية تفتحينها متى شئتِ</li>
-            <li>🎬 ترشيحات أفلام ومسلسلات ورسائل تشجيعية</li>
-            <li>⭐ حفظ المفاجآت المفضلة والعمل بدون إنترنت</li>
-          </ul>
-          <button type="button" class="btn-primary-hero" data-back-village>العودة إلى القرية 🗺️</button>
+
+      <div class="surprises-layout">
+        <div id="surprise-room-view" class="surprise-room-view">
+          <div class="surprise-intro-pill">
+            <span>اختاري أي صندوق هدية لفتحه.. بدون حد يومي ✨🎁</span>
+          </div>
+
+          <div class="gift-boxes-arena" id="gift-boxes-arena">
+            <button type="button" class="gift-box-btn gift-box-royal" data-box-style="royal" aria-label="صندوق المفاجآت الكبير">
+              <div class="gift-svg-wrap" id="gift-art-royal"></div>
+              <span class="gift-box-label">👑 الصندوق الملكي الكبير</span>
+            </button>
+
+            <div class="small-gifts-grid">
+              <button type="button" class="gift-box-btn gift-box-small" data-box-style="pink" aria-label="هدية وردية">
+                <div class="gift-svg-wrap" id="gift-art-pink"></div>
+                <span class="gift-box-label">🌸 هدية لطيفة</span>
+              </button>
+              <button type="button" class="gift-box-btn gift-box-small" data-box-style="purple" aria-label="هدية بنفسجية">
+                <div class="gift-svg-wrap" id="gift-art-purple"></div>
+                <span class="gift-box-label">💜 صندوق الأسرار</span>
+              </button>
+              <button type="button" class="gift-box-btn gift-box-small" data-box-style="yellow" aria-label="هدية ذهبية">
+                <div class="gift-svg-wrap" id="gift-art-yellow"></div>
+                <span class="gift-box-label">⭐ مفاجأة مشرقة</span>
+              </button>
+              <button type="button" class="gift-box-btn gift-box-small" data-box-style="mint" aria-label="هدية نعناعية">
+                <div class="gift-svg-wrap" id="gift-art-mint"></div>
+                <span class="gift-box-label">🍀 هدية الحظ</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="surprise-reveal-card" class="surprise-reveal-card hidden" aria-live="polite">
+            <div class="reveal-top-meta">
+              <span id="reveal-category-badge" class="reveal-cat-pill">💌 رسالة</span>
+              <button type="button" id="btn-fav-current-surprise" class="btn-heart-toggle" aria-label="حفظ في المفضلة">🤍</button>
+            </div>
+
+            <div id="reveal-visual-area" class="reveal-visual-area"></div>
+            <h3 id="reveal-title" class="reveal-title">عنوان المفاجأة</h3>
+            <p id="reveal-body" class="reveal-body">نص المفاجأة يظهر هنا.</p>
+            <div id="reveal-extra-note" class="reveal-extra-note"></div>
+
+            <div class="reveal-actions">
+              <button type="button" id="btn-download-surprise-asset" class="btn-download-gift hidden">
+                <span>⬇️ حفظ على الهاتف</span>
+              </button>
+              <button type="button" id="btn-open-another-gift" class="btn-primary-blue">
+                <span>🎁 افتحي هدية أخرى</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="surprise-favorites-view" class="surprise-favorites-view hidden">
+          <div class="fav-view-header">
+            <h3>⭐ مفاجآتي المحفوظة</h3>
+            <button type="button" id="btn-back-to-boxes" class="btn-soft-action">🎁 العودة للصناديق</button>
+          </div>
+          <div id="fav-surprises-list" class="fav-surprises-list"></div>
         </div>
       </div>
     </section>
@@ -290,6 +352,79 @@
       </div>
     </section>
 
+    <!-- ==================== نافذة إضافة / تعديل ذكرى (Museum Modal) ==================== -->
+    <div id="modal-memory-form" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memory-form-title">
+      <div class="modal-card modal-scrollable">
+        <button type="button" id="btn-close-memory-form" class="modal-close-btn" aria-label="إغلاق">✕</button>
+        <div class="modal-badge">💜 ألبوم نور الخاص</div>
+        <h3 id="memory-form-title">أضيفي ذكرى جديدة</h3>
+
+        <form id="form-memory" class="memory-form">
+          <input type="hidden" id="memory-edit-id" value="">
+
+          <div class="photo-upload-box" id="memory-photo-dropzone">
+            <img id="memory-photo-preview" class="memory-preview-img hidden" alt="معاينة الصورة">
+            <div id="memory-photo-placeholder" class="photo-placeholder-text">
+              <span class="upload-emoji">📷</span>
+              <span>اختاري صورة من هاتفك (أو اكتفي ببطاقة نصية)</span>
+            </div>
+            <input type="file" id="memory-photo-input" accept="image/*" class="file-input-overlay">
+          </div>
+
+          <div class="form-group">
+            <label for="memory-album-select">اختاري الألبوم:</label>
+            <select id="memory-album-select" class="form-control">
+              <option value="childhood">🧸 صندوق الطفولة</option>
+              <option value="moments" selected>📸 لحظاتي</option>
+              <option value="favorites">🌸 أشياء أحبها</option>
+              <option value="likeme">🎀 تفاصيل تشبهني</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="memory-title-input">عنوان قصير (اختياري):</label>
+            <input type="text" id="memory-title-input" class="form-control" placeholder="مثلاً: يوم التخرج من الاختبارات ✨" maxlength="60">
+          </div>
+
+          <div class="form-group">
+            <label for="memory-desc-input">وصف الذكرى (اختياري):</label>
+            <textarea id="memory-desc-input" class="form-control" rows="3" placeholder="اكتبي شعورك أو تفاصيل هذه اللحظة الجميلة..." maxlength="300"></textarea>
+          </div>
+
+          <div class="form-group" id="memory-emoji-picker-group">
+            <label>أيقونة البطاقة (عند عدم اختيار صورة):</label>
+            <div class="emoji-chips" id="memory-emoji-chips">
+              <button type="button" class="emoji-chip active" data-emoji="🌸">🌸</button>
+              <button type="button" class="emoji-chip" data-emoji="🐱">🐱</button>
+              <button type="button" class="emoji-chip" data-emoji="👑">👑</button>
+              <button type="button" class="emoji-chip" data-emoji="🍓">🍓</button>
+              <button type="button" class="emoji-chip" data-emoji="🌙">🌙</button>
+              <button type="button" class="emoji-chip" data-emoji="🎀">🎀</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-purple full-width">حفظ الذكرى في جهازي 💜</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== نافذة عرض الذكرى بالحجم الكامل (Memory Lightbox) ==================== -->
+    <div id="modal-memory-viewer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewer-memory-title">
+      <div class="modal-card modal-scrollable">
+        <button type="button" id="btn-close-memory-viewer" class="modal-close-btn" aria-label="إغلاق">✕</button>
+        <div id="viewer-album-badge" class="modal-badge">📸 لحظاتي</div>
+        <div id="viewer-media-container" class="viewer-media-box"></div>
+        <h3 id="viewer-memory-title">عنوان الذكرى</h3>
+        <p id="viewer-memory-desc" class="viewer-desc-text"></p>
+        <span id="viewer-memory-date" class="viewer-date-tag"></span>
+
+        <div class="viewer-actions-row">
+          <button type="button" id="btn-viewer-edit" class="btn-soft-action">✏️ تعديل الوصف</button>
+          <button type="button" id="btn-viewer-delete" class="btn-danger-soft">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== نافذة إرشاد التثبيت على iPhone ==================== -->
     <div id="modal-ios-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
       <div class="modal-card">
@@ -313,6 +448,8 @@
 
   <script src="./character.js"></script>
   <script src="./village.js"></script>
+  <script src="./museum.js"></script>
+  <script src="./surprises.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

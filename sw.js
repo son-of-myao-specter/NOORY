@@ -1,10 +1,12 @@
-const CACHE_NAME = 'noory-pwa-v1';
+const CACHE_NAME = 'noory-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './character.js',
   './village.js',
+  './museum.js',
+  './surprises.js',
   './app.js',
   './manifest.json',
   './icon.svg'
@@ -37,13 +39,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-First strategy for surprises.js (ready for Batch 2 live updates)
+  // Network-First for surprises.js so new surprises added on GitHub arrive immediately when online,
+  // while falling back seamlessly to cached surprises when offline.
   if (url.pathname.endsWith('surprises.js')) {
     event.respondWith(
       fetch(req)
         .then((networkRes) => {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          if (networkRes && networkRes.status === 200) {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
           return networkRes;
         })
         .catch(() => caches.match(req))
