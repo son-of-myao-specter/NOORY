@@ -98,7 +98,7 @@
 
   function initApp() {
     if (window.NoorCharacter) window.NoorCharacter.init();
-    if (window.NooryVillage) window.NooryVillage.init();
+    if (window.NooryWorld) window.NooryWorld.init();
     if (window.NoorMuseum) window.NoorMuseum.init();
     if (window.NoorySurprises) window.NoorySurprises.init();
     if (window.NooryStudio) window.NooryStudio.init();
@@ -107,8 +107,13 @@
     const enterBtn = document.getElementById('btn-enter-world');
     if (enterBtn) {
       enterBtn.addEventListener('click', () => {
-        switchScreen('screen-village');
+        const splash = document.getElementById('screen-splash');
+        if (splash) splash.classList.add('portal-opening');
         playStepChime();
+        setTimeout(() => {
+          switchScreen('screen-village');
+          if (splash) splash.classList.remove('portal-opening');
+        }, 420);
       });
     }
 

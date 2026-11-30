@@ -19,31 +19,25 @@
 <body>
   <div id="app-shell" class="app-shell">
 
-    <!-- ==================== 1. شاشة البداية (Splash Screen - مفاجأة بدون شخصية) ==================== -->
-    <section id="screen-splash" class="screen active" aria-label="شاشة الترحيب">
-      <div class="splash-decor" aria-hidden="true">
-        <span class="float-shape s1">☁️</span>
-        <span class="float-shape s2">✨</span>
-        <span class="float-shape s3">🌸</span>
-        <span class="float-shape s4">👑</span>
-        <span class="float-shape s5">💕</span>
-      </div>
+    <!-- ==================== 1. بوابة الدخول السحرية (Entry Portal) ==================== -->
+    <section id="screen-splash" class="screen active" aria-label="بوابة الدخول السحرية">
+      <div class="portal-sky-backdrop" aria-hidden="true"></div>
+      <div id="portal-archway-stage" class="portal-archway-stage" aria-hidden="true"></div>
 
-      <div class="splash-content">
+      <div class="splash-content portal-overlay-content">
         <div class="brand-header fade-seq-1">
           <h1 class="brand-title">NOORY</h1>
           <p class="brand-tagline" dir="ltr">A Little World Made Just for You.</p>
         </div>
 
-        <div class="welcome-card fade-seq-2">
+        <div class="welcome-card portal-glass-card fade-seq-2">
           <p class="welcome-text">
             على البركة ياشطوره أخيرا خلصتي اختباراتك يابطله تفضلي عالمك برجلك اليمين ياملكه ☺️
           </p>
         </div>
 
-        <button id="btn-enter-world" type="button" class="btn-primary-hero fade-seq-3">
+        <button id="btn-enter-world" type="button" class="btn-primary-hero portal-enter-btn fade-seq-3">
           <span>ادخلي عالمك يا نور</span>
-          <span class="btn-icon">✨</span>
         </button>
       </div>
     </section>
@@ -80,7 +74,7 @@
       <nav class="village-dock" aria-label="بيوت القرية">
         <button type="button" class="dock-item dock-pink" data-target-house="closet">
           <span class="dock-emoji">👗</span>
-          <span class="dock-label">الملابس</span>
+          <span class="dock-label">الأزياء</span>
         </button>
         <button type="button" class="dock-item dock-purple" data-target-house="museum">
           <span class="dock-emoji">📸</span>
@@ -92,7 +86,7 @@
         </button>
         <button type="button" class="dock-item dock-blue" data-target-house="surprises">
           <span class="dock-emoji">🎁</span>
-          <span class="dock-label">المفاجآت</span>
+          <span class="dock-label">الأمنيات</span>
         </button>
         <button type="button" class="dock-item dock-green" data-target-house="games">
           <span class="dock-emoji">🎮</span>
@@ -521,7 +515,8 @@
   </div>
 
   <script src="./character.js"></script>
-  <script src="./village.js"></script>
+  <script src="./sprites.js"></script>
+  <script src="./world.js"></script>
   <script src="./museum.js"></script>
   <script src="./surprises.js"></script>
   <script src="./studio.js"></script>

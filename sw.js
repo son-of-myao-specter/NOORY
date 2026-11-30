@@ -1,10 +1,11 @@
-const CACHE_NAME = 'noory-pwa-v5';
+const CACHE_NAME = 'noory-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './character.js',
-  './village.js',
+  './sprites.js',
+  './world.js',
   './museum.js',
   './surprises.js',
   './studio.js',

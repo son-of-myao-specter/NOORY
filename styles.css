@@ -410,3 +410,132 @@ html, body {
 
 .room-prop-left { left: 16px; }
 .room-prop-right { right: 16px; }
+
+
+/* ==================== Storybook Entry Portal & Floating Archipelago (Batch 1) ==================== */
+#screen-splash {
+  position: relative;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 22px) 18px calc(var(--safe-bottom) + 26px);
+  background: linear-gradient(180deg, #CBEBFF 0%, #F4E6FA 48%, #FFEBF2 100%);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+}
+
+#screen-splash.portal-opening {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+.portal-archway-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.portal-archway-stage svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  max-height: 82vh;
+}
+
+.portal-overlay-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.portal-glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(232, 184, 86, 0.55);
+  box-shadow: 0 12px 32px rgba(125, 88, 150, 0.16);
+  margin-top: auto;
+  margin-bottom: 14px;
+}
+
+.portal-enter-btn {
+  border: 2px solid #FFE699;
+  box-shadow: 0 10px 24px rgba(224, 90, 128, 0.36);
+}
+
+/* Floating Archipelago Viewport */
+.world-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.world-camera-rig {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.world-camera-rig svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.world-particles-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.interactive-island {
+  cursor: pointer;
+}
+
+.island-float-a {
+  animation: islandFloatA 5.2s ease-in-out infinite;
+}
+
+.island-float-b {
+  animation: islandFloatB 6s ease-in-out infinite;
+}
+
+@keyframes islandFloatA {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes islandFloatB {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
+}
+
+.cloud-drift-slow {
+  animation: cloudDrift 16s ease-in-out infinite alternate;
+}
+
+.cloud-drift-fast {
+  animation: cloudDrift 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cloudDrift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+
+.world-actor {
+  transition: transform 0.44s cubic-bezier(0.25, 0.9, 0.35, 1);
+}
+
+#village-basboosa.world-actor {
+  cursor: pointer;
+}
